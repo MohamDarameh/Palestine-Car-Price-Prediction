@@ -1,0 +1,23 @@
+﻿project:
+  name: Palestine Used Car Price Prediction
+  currency: ILS
+
+data:
+  target: asking_price_ils
+  features:
+    - make
+    - model
+    - model_year
+    - mileage_km
+    - fuel_type
+
+training:
+  random_state: 42
+  test_size: 0.30
+  cv_folds: 5
+  primary_metric: MAE
+
+augmentation:
+  target_sizes: [2500, 3000, 7000]
+  synthetic_weights: [1.0, 0.15]
+  random_seeds: [42, 123, 2026]

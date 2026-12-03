@@ -1,0 +1,25 @@
+﻿# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# Jupyter and testing
+.ipynb_checkpoints/
+.pytest_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Private datasets
+data/**
+!data/**/
+!data/**/.gitkeep
+
+# Trained models
+*.joblib
+*.pkl
+
+# Secrets
+.env
+.streamlit/secrets.toml
