@@ -1,11 +1,14 @@
-﻿project:
+project:
   name: Palestine Used Car Price Prediction
   currency: ILS
 
 data:
-  # Pending confirmation of the current dataset's price column and predictors.
-  target: null
-  features: []
+  target: asking_price_ils
+  features:
+    - make
+    - model
+    - model_year  # Year of manufacture
+    - fuel_type
 
 training:
   random_state: 42

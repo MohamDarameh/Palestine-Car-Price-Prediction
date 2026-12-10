@@ -1,33 +1,58 @@
-﻿# Palestine Used Car Price Prediction
+# Palestine Car Price Prediction
 
-A machine learning system for estimating used car prices in the Palestinian market.
+A three-student Machine Learning project at An-Najah National University (10672311, Fall 2026). The goal is to estimate the advertised asking price of a used car in the Palestinian market from details a user can supply. The target is `asking_price_ils`, the advertised price in Israeli shekels. Training and prediction use four inputs: `make`, `model`, `model_year` (year of manufacture), and `fuel_type`. Mileage is excluded.
 
-## Objective
+## Status and objectives
 
-Predict vehicle asking prices in ILS using regression models.
+The repository layout, dependency list and initial configuration are in place. The Python files are implementation placeholders. Dataset preparation, training, evaluation and the Streamlit interface are planned. There are no model scores or trained artifacts in this checkout.
 
-## Machine Learning Models
+1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
+2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
+3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
 
-- Linear Regression (proposed)
-- Decision Tree Regressor
-- Random Forest Regressor
-- XGBoost Regressor
-- Support Vector Regression (SVR)
+## Planned workflow
 
-## Technology Stack
+- Inspect the authorized data, document units and category labels, and review missing values, inconsistent spellings and repeated listings. Check the delivered columns against `config.yaml`.
+- Reserve real listings for final testing. Keep repeat listings for the same vehicle together where they can be identified. Fit learned preprocessing, including imputation, categorical encoding and any scaling, within each training fold.
+- Compare the training-median baseline with Linear Regression, Decision Tree, Random Forest, Support Vector Regression (SVR) and XGBoost. Use the same validation folds and scoring function across models. Choose settings from validation results before final test evaluation.
+- After the real-only comparison, generate synthetic examples from training rows within each fold. Check plausibility and distributions and evaluate on the same real validation rows. The augmentation settings in `config.yaml` are candidate experiments pending review of the new data.
+- The planned Streamlit app will load a saved pipeline, accept the confirmed vehicle inputs, and display an estimated asking price. Its exploration and results pages will use approved data and evaluation outputs.
 
-- Python 3.13
-- Pandas and NumPy
-- Scikit-learn
-- XGBoost
-- Streamlit
+## Repository structure
 
-## Setup
+| Path | Purpose |
+| --- | --- |
+| `data/raw/`, `data/reference/` | Authorized source files and private supporting material |
+| `data/processed/`, `data/splits/`, `data/synthetic/` | Clean data, split assignments and generated training examples |
+| `notebooks/` | Exploration and explanations |
+| `src/data/`, `src/features/` | Data loading, preprocessing and feature engineering |
+| `src/augmentation/` | Training-data augmentation and validation |
+| `src/training/`, `src/evaluation/` | Model construction, training, tuning, persistence and shared scoring |
+| `models/` | Locally stored fitted pipelines |
+| `app/app.py`, `app/pages/` | Streamlit entry point and pages |
+| `reports/`, `tests/` | Shareable evaluation outputs and project checks |
+| `docs/` | Team responsibilities and data/model handoff instructions |
+| `config.yaml`, `requirements.txt` | Experiment settings and Python dependencies |
 
-1. Create a Python virtual environment.
-2. Activate the virtual environment.
-3. Install dependencies using requirements.txt.
+## Local setup
 
-## Project Status
+From PowerShell with Python 3.13 installed:
 
-Under development.
+```powershell
+git clone https://github.com/Yahya-Zyoud/Palestine-Car-Price-Prediction.git
+cd Palestine-Car-Price-Prediction
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+These steps prepare the environment. After the interface is implemented and an authorized fitted pipeline is available locally, launch it with:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app/app.py
+```
+
+## Team and access
+
+Student 1 leads data engineering, Linear Regression and Decision Tree. Student 2 leads the shared ML pipeline, Random Forest, SVR and model comparison. Student 3 leads augmentation and its validation, XGBoost, and the main Streamlit interface and results views. Each student evaluates and saves their own models using the shared methodology.
+
+Raw, processed and synthetic listings, restricted documents and fitted models stay outside Git. Confirm source permissions before sharing data, model artifacts or listing-level results. See the [team workflow and local handoff guide](docs/team-workflow.md).

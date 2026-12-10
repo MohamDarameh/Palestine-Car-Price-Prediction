@@ -14,3 +14,7 @@ PyYAML==6.0.4
 streamlit==1.68.0
 matplotlib==3.11.2
 plotly==7.2.0
+seaborn==0.13.2
+
+# Project tests
+pytest==9.2.0

@@ -1,30 +1,36 @@
-﻿# Python environment
+# Local Python environments and caches
 .venv/
+venv/
+env/
 __pycache__/
-*.pyc
-
-# Jupyter and testing
+*.py[cod]
 .ipynb_checkpoints/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
 
-# IDE
+# Editors and operating systems
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
+*.log
 
-# Private datasets
+# Private data and generated model artifacts; track directory placeholders
 data/**
 !data/**/
 !data/**/.gitkeep
-
-# Local training experiments
-models/experiments/
+models/**
+!models/**/
+!models/**/.gitkeep
 *.joblib
 *.pkl
 
-# Selected pipelines shared with the team
-!models/final/*.joblib
-!models/final/*.pkl
-
-# Secrets
+# Local settings and secrets
 .env
+.env.*
+!.env.example
 .streamlit/secrets.toml
