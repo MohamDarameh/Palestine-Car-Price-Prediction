@@ -3,13 +3,9 @@
   currency: ILS
 
 data:
-  target: asking_price_ils
-  features:
-    - make
-    - model
-    - model_year
-    - mileage_km
-    - fuel_type
+  # Pending confirmation of the current dataset's price column and predictors.
+  target: null
+  features: []
 
 training:
   random_state: 42
