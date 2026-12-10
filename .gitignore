@@ -16,9 +16,14 @@ data/**
 !data/**/
 !data/**/.gitkeep
 
-# Trained models
+# Local training experiments
+models/experiments/
 *.joblib
 *.pkl
+
+# Selected pipelines shared with the team
+!models/final/*.joblib
+!models/final/*.pkl
 
 # Secrets
 .env
