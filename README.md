@@ -18,7 +18,17 @@ After local setup, run this command from the repository root in PowerShell.
 .\.venv\Scripts\python.exe -m src.training.train
 ```
 
-The command compares a training-median baseline with Random Forest on the same five folds and prints validation MAE in shekels. It then fits the pipeline on all ten example rows, saves it to `models/smoke_test_random_forest.joblib`, reloads it and predicts an asking price from one raw listing. These example results verify the workflow. Market performance will be measured using the team's real data and agreed splits.
+The command compares a training-median baseline, Random Forest and Support Vector Regression (SVR) on the same five folds and prints validation MAE in shekels. It then fits both model pipelines on all ten example rows, saves them to `models/smoke_test_random_forest.joblib` and `models/smoke_test_svr.joblib`, reloads them and predicts an asking price from one raw listing. These example results verify the workflow. Market performance will be measured using the team's real data and agreed splits.
+
+SVR uses an RBF kernel with fixed starting settings (`C=1.0`, `epsilon=0.1`, `gamma="scale"`). The shared preprocessing standardizes model year and encodes categories. SVR also standardizes training prices using `TransformedTargetRegressor`, which automatically converts predictions back to ILS. All learned transformations are fitted within each training fold. Parameter tuning remains pending real data.
+
+On the fictional sample, mean validation MAE is 14,200 ILS for the baseline, 10,035 ILS for Random Forest and approximately 8,000 ILS for SVR. These figures do not establish which model performs best on real listings.
+
+Run the SVR behavior checks with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
 ## Planned workflow
 
