@@ -43,7 +43,7 @@ def render():
         columns = st.columns(2)
         for column, title, description, label, key, icon in (
             (columns[0], "استكشاف البيانات", "سيُربط استكشاف البيانات هنا عند تجهيز صفحته.", "استكشف البيانات", "open_data", ":material/bar_chart:"),
-            (columns[1], "الموديلات والنتائج", "ستُربط صفحة الموديلات ونتائج التقييم هنا عند تجهيزها.", "اعرض الموديلات والنتائج", "open_results", ":material/layers:"),
+            (columns[1], "الموديلات والنتائج", "قارن أخطاء النماذج واطّلع على إعدادات التدريب.", "اعرض الموديلات والنتائج", "open_results", ":material/layers:"),
         ):
             with column.container(border=True, height="stretch", key=f"card_{key}"):
                 st.subheader(title, icon=icon)
