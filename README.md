@@ -4,11 +4,21 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 ## Status and objectives
 
-The repository layout, dependency list and initial configuration are in place. The Python files are implementation placeholders. Dataset preparation, training, evaluation and the Streamlit interface are planned. There are no model scores or trained artifacts in this checkout.
+The shared training pipeline runs on ten fictional listings in `examples/smoke_test_cars.csv`. Project evaluation on real listings and the Streamlit interface are pending.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
 3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
+
+## Run the training smoke test
+
+After local setup, run this command from the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training.train
+```
+
+The command compares a training-median baseline with Random Forest on the same five folds and prints validation MAE in shekels. It then fits the pipeline on all ten example rows, saves it to `models/smoke_test_random_forest.joblib`, reloads it and predicts an asking price from one raw listing. These example results verify the workflow. Market performance will be measured using the team's real data and agreed splits.
 
 ## Planned workflow
 
