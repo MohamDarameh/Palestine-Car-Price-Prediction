@@ -17,8 +17,7 @@ def apply_styles():
     }
 
     .st-key-vehicle_inputs, .st-key-prediction_layout,
-    .st-key-home_steps, .st-key-home_links, .st-key-data_stats,
-    .st-key-chart_grid, .st-key-results_charts {
+    .st-key-home_steps, .st-key-home_links {
         direction: rtl;
     }
 
@@ -51,9 +50,6 @@ def apply_styles():
     }
 
     .st-key-price_card h3 { color: #166534; }
-
-    .st-key-data_stats [data-testid="stMetric"] { direction: rtl; text-align: right; }
-    .st-key-data_stats [data-testid="stMetricValue"] { color: #166534; }
 
     .st-key-page_navigation [role="radiogroup"] > div { width: 100%; }
 

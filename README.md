@@ -4,7 +4,7 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 ## Status and objectives
 
-The Streamlit interface has four Arabic pages with custom sidebar navigation. The prediction page validates specifications and preserves the last valid submission; trained-model inference is not connected. Data exploration supports a cleaned CSV, while evaluation results remain unavailable until documented artifacts are supplied. Dataset preparation, training and evaluation utilities are still incomplete. There are no model scores or trained artifacts in this checkout.
+This branch implements PAL-24's Arabic Home and prediction views with custom sidebar navigation. The prediction page validates specifications and preserves the last valid submission; trained-model inference is not connected. Data exploration (PAL-22, Deaa) and training/model comparisons (PAL-23, Yahya) have navigation handoffs only, ready for their owners' implementations. Dataset preparation, training and evaluation utilities are still incomplete. There are no model scores or trained artifacts in this checkout.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
@@ -30,7 +30,7 @@ The Streamlit interface has four Arabic pages with custom sidebar navigation. Th
 | `src/training/`, `src/evaluation/` | Model construction, training, tuning, persistence and shared scoring |
 | `models/` | Locally stored fitted pipelines |
 | `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
-| `app/pages/` | Importable `render()` implementations: home, prediction, data exploration and results |
+| `app/pages/` | Home and prediction renderers; navigation handoffs for PAL-22 and PAL-23 |
 | `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
 | `app/demo_catalog.py` | Clearly labelled temporary vehicle options for the prediction UI |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
@@ -54,13 +54,14 @@ From the repository root, launch the interface with:
 .\.venv\Scripts\python.exe -m streamlit run app/app.py
 ```
 
-The UI works without a trained artifact and clearly reports unavailable predictions,
-data and results. Pages are imported from `app/pages/` and render only when the
+The UI works without a trained artifact and clearly reports unavailable predictions.
+The data exploration and training/models entries show page-handoff messages.
+Pages are imported from `app/pages/` and render only when the
 entry point dispatches them. `.streamlit/config.toml` disables Streamlit's automatic
 page list so the existing sidebar radio remains the sole navigation control.
 `app/paths.py` resolves data, configuration and artifact paths from `__file__`,
 independently of the working directory. See the
-[artifact handoff guide](docs/streamlit-artifacts.md) for data/result requirements.
+[scope and handoff guide](docs/streamlit-artifacts.md) for ownership and remaining integration.
 
 Run the relevant tests without starting a server:
 
@@ -74,18 +75,16 @@ test and page modules do not modify `sys.path`.
 The UI uses a light green-and-white theme, Tajawal with Arabic-compatible
 fallbacks, rounded cards and shared text banners. Prediction inputs sit on the
 right on desktop and stack ahead of the price/summary cards on mobile. Home has
-working links to all other pages. Missing data/results show unavailable statistics
-and separate validation/test tables, without invented scores, prices or charts.
+working links to all navigation targets. The teammate-owned pages have simple
+handoff messages, without data loading, charts or model comparison tables.
 Vehicle inputs still use the clearly labelled temporary catalog. No local banner
 image is available yet; the current gradient banner can receive one later.
 
 After source modules have been reorganized, stop any older Streamlit process
-with **Ctrl+C** in its terminal, then launch the command above again. In
-particular, an older process can retain an earlier `src.data.data_loader` module
-and report missing `fingerprint` or `load_data` imports even when both functions
-exist on disk. A fresh process is required in that case; refreshing the browser
-alone does not replace Python's imported modules. No runtime reload workarounds
-are used. Session inputs survive page navigation, but restart with the server.
+with **Ctrl+C** in its terminal, then launch the command above again. The
+PAL-24 pages no longer import the removed exploration-specific loading helpers.
+No runtime reload workarounds are used. Session inputs survive page navigation,
+but restart with the server.
 
 ## Team and access
 
