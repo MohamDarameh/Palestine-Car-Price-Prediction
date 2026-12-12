@@ -1,0 +1,12 @@
+[client]
+# app/app.py owns navigation through its persistent sidebar radio widget.
+showSidebarNavigation = false
+
+[theme]
+base = "light"
+primaryColor = "#166534"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F7F4"
+textColor = "#1F2937"
+borderColor = "#D9E4DC"
+linkColor = "#166534"

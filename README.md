@@ -4,7 +4,7 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 ## Status and objectives
 
-The repository layout, dependency list and initial configuration are in place. The Python files are implementation placeholders. Dataset preparation, training, evaluation and the Streamlit interface are planned. There are no model scores or trained artifacts in this checkout.
+The Streamlit interface has four Arabic pages with custom sidebar navigation. The prediction page validates specifications and preserves the last valid submission; trained-model inference is not connected. Data exploration supports a cleaned CSV, while evaluation results remain unavailable until documented artifacts are supplied. Dataset preparation, training and evaluation utilities are still incomplete. There are no model scores or trained artifacts in this checkout.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
@@ -29,7 +29,10 @@ The repository layout, dependency list and initial configuration are in place. T
 | `src/augmentation/` | Training-data augmentation and validation |
 | `src/training/`, `src/evaluation/` | Model construction, training, tuning, persistence and shared scoring |
 | `models/` | Locally stored fitted pipelines |
-| `app/app.py`, `app/pages/` | Streamlit entry point and pages |
+| `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
+| `app/pages/` | Importable `render()` implementations: home, prediction, data exploration and results |
+| `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
+| `app/demo_catalog.py` | Clearly labelled temporary vehicle options for the prediction UI |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
 | `docs/` | Team responsibilities and data/model handoff instructions |
 | `config.yaml`, `requirements.txt` | Experiment settings and Python dependencies |
@@ -45,11 +48,41 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-These steps prepare the environment. After the interface is implemented and an authorized fitted pipeline is available locally, launch it with:
+From the repository root, launch the interface with:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app/app.py
 ```
+
+The UI works without a trained artifact and clearly reports unavailable predictions,
+data and results. Pages are imported from `app/pages/` and render only when the
+entry point dispatches them. `.streamlit/config.toml` disables Streamlit's automatic
+page list so the existing sidebar radio remains the sole navigation control.
+`app/paths.py` resolves data, configuration and artifact paths from `__file__`,
+independently of the working directory. See the
+[artifact handoff guide](docs/streamlit-artifacts.md) for data/result requirements.
+
+Run the relevant tests without starting a server:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_app.py tests/test_pages.py -q
+```
+
+`pytest.ini` supplies the repository and `app/` import roots for tests; individual
+test and page modules do not modify `sys.path`.
+
+The initial UI uses a light green-and-white theme from `.streamlit/config.toml`,
+native bordered sections and responsive columns. Missing data/results show
+empty states, without demonstration scores or charts. Vehicle inputs still use
+the clearly labelled temporary catalog.
+
+After source modules have been reorganized, stop any older Streamlit process
+with **Ctrl+C** in its terminal, then launch the command above again. In
+particular, an older process can retain an earlier `src.data.data_loader` module
+and report missing `fingerprint` or `load_data` imports even when both functions
+exist on disk. A fresh process is required in that case; refreshing the browser
+alone does not replace Python's imported modules. No runtime reload workarounds
+are used. Session inputs survive page navigation, but restart with the server.
 
 ## Team and access
 
