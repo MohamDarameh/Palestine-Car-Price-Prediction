@@ -2,26 +2,50 @@
 
 import streamlit as st
 
+from styles import page_header
+
+
+def open_page(page):
+    st.session_state.page_navigation = page
+
 
 def open_prediction():
     # Callbacks run before the sidebar radio is rendered on the next rerun.
-    st.session_state.page_navigation = "توقّع السعر"
+    open_page("توقّع السعر")
 
 
 def render():
-    st.title("🚗 توقّع أسعار السيارات في فلسطين")
-    st.markdown(
+    page_header(
+        "🚗 توقّع أسعار السيارات في فلسطين",
         "نظام لتقدير أسعار العرض للسيارات المستعملة في السوق الفلسطيني "
-        "باستخدام التعلّم الآلي. السعر المعروض في الإعلان قد يختلف عن سعر البيع الفعلي."
+        "باستخدام التعلّم الآلي.",
     )
-    with st.container(border=True):
-        st.subheader("طريقة الاستخدام")
-        st.markdown("١. اختر مواصفات السيارة: الشركة، والموديل، وسنة الصنع، ونوع الوقود.")
-        st.markdown("٢. اضغط «توقّع السعر».")
-        st.markdown("٣. شاهد السعر التقديري عند ربط النموذج المدرّب.")
-        st.caption("حاليًا يمكن إدخال المواصفات وحفظ ملخصها؛ تقدير السعر غير متاح بعد.")
-        with st.container(horizontal_alignment="right"):
-            st.button(
-                "قدّر سعر سيارتك", type="primary", key="open_prediction",
-                on_click=open_prediction,
-            )
+    with st.container(horizontal_alignment="right"):
+        st.button(
+            "قدّر سعر سيارتك", type="primary", key="open_prediction",
+            on_click=open_prediction, icon=":material/directions_car:",
+        )
+    st.caption("يمكنك تجربة إدخال المواصفات الآن؛ سيصبح تقدير السعر متاحًا بعد ربط النموذج.")
+    st.subheader("ثلاث خطوات بسيطة")
+    steps = (
+        ("١ · اختر المواصفات", "حدّد الشركة والموديل وسنة الصنع ونوع الوقود.", ":material/tune:"),
+        ("٢ · اطلب التقدير", "اضغط «توقّع السعر» للتحقق من المواصفات وإرسالها.", ":material/touch_app:"),
+        ("٣ · شاهد النتيجة", "شاهد التقدير عند جاهزية النموذج، مع ملخص مواصفاتك.", ":material/sell:"),
+    )
+    with st.container(key="home_steps"):
+        columns = st.columns(3)
+        for index, (title, description, icon) in enumerate(steps):
+            with columns[index].container(border=True, height="stretch", key=f"card_step_{index}"):
+                st.subheader(title, icon=icon)
+                st.markdown(description)
+    st.subheader("اكتشف بقية التطبيق")
+    with st.container(key="home_links"):
+        columns = st.columns(2)
+        for column, title, description, label, key, icon in (
+            (columns[0], "استكشاف البيانات", "تعرّف على مواصفات السيارات وتوزيع أسعار العرض عند توفر البيانات.", "استكشف البيانات", "open_data", ":material/bar_chart:"),
+            (columns[1], "الموديلات والنتائج", "تابع مقارنة النماذج ونتائج التقييم عند جاهزيتها.", "اعرض الموديلات والنتائج", "open_results", ":material/layers:"),
+        ):
+            with column.container(border=True, height="stretch", key=f"card_{key}"):
+                st.subheader(title, icon=icon)
+                st.markdown(description)
+                st.button(label, key=key, on_click=open_page, args=(title,), width="stretch")

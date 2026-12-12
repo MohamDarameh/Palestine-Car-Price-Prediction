@@ -7,16 +7,10 @@ from demo_catalog import (
     MAX_MODEL_YEAR,
     MIN_MODEL_YEAR,
 )
+from styles import page_header
 
 
-def render():
-    st.title("🚗 قدّر سعر سيارتك")
-    st.markdown("أدخل مواصفات السيارة لمعرفة سعرها التقديري.")
-    st.caption(
-        "خيارات السيارات والوقود أمثلة تجريبية مؤقتة، ولا تمثّل بيانات المشروع الفعلية. "
-        f"نطاق سنة الصنع مؤقت: من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
-    )
-
+def render_inputs():
     with st.container(border=True, key="vehicle_inputs"):
         st.subheader("مواصفات السيارة")
         right, left = st.columns(2)
@@ -65,8 +59,15 @@ def render():
             persist_state="session",
         )
 
+        st.caption(
+            f"خيارات تجريبية مؤقتة فقط · سنة الصنع من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
+        )
+
         with st.container(horizontal_alignment="right"):
-            submit_clicked = st.button("توقّع السعر", type="primary", key="submit_specs")
+            submit_clicked = st.button(
+                "توقّع السعر", type="primary", key="submit_specs",
+                width="stretch", icon=":material/directions_car:",
+            )
         if submit_clicked:
             errors = []
             if make not in DEMO_MODELS:
@@ -93,16 +94,40 @@ def render():
                     "fuel_type": fuel_type,
                 }
 
-    with st.container(border=True):
-        st.subheader("السعر التقديري")
-        submitted = st.session_state.submitted_specs
-        if submitted is None:
+
+def render_result():
+    with st.container(border=True, key="price_card"):
+        st.subheader("السعر التقديري", icon=":material/sell:")
+        if st.session_state.submitted_specs is None:
+            st.subheader("بانتظار المواصفات")
             st.markdown("أدخل المواصفات واضغط توقّع السعر.")
         else:
+            st.subheader("قريبًا")
             st.markdown("التوقّع غير متاح حاليًا؛ لم يتم ربط النموذج المدرّب بعد.")
-            st.subheader("ملخص المواصفات")
-            st.caption("مواصفات آخر إرسال صالح؛ لا يتغيّر الملخص إلا عند إرسال مواصفات صالحة جديدة.")
+        st.caption("السعر التقديري عند توفره قد يختلف حسب حالة السيارة والسوق.")
+
+
+def render_summary():
+    with st.container(border=True, key="summary_card"):
+        st.subheader("ملخص المواصفات", icon=":material/format_list_bulleted:")
+        submitted = st.session_state.submitted_specs
+        if submitted is None:
+            st.caption("ستظهر هنا مواصفات آخر إرسال صالح.")
+        else:
+            st.caption("آخر مواصفات أرسلتها بنجاح")
             st.markdown(f"**الشركة المصنّعة:** {MAKE_LABELS[submitted['make']]}")
             st.markdown(f"**موديل السيارة:** {submitted['model']}")
             st.markdown(f"**سنة الصنع:** {submitted['model_year']}")
             st.markdown(f"**نوع الوقود:** {FUEL_LABELS[submitted['fuel_type']]}")
+
+
+def render():
+    page_header("🚗 قدّر سعر سيارتك", "أدخل مواصفات السيارة لمعرفة سعرها التقديري.")
+    # First in the DOM is the right-hand input card; it stacks first on mobile.
+    with st.container(key="prediction_layout"):
+        input_column, result_column = st.columns([1.05, 1], gap="medium")
+        with input_column:
+            render_inputs()
+        with result_column:
+            render_result()
+            render_summary()

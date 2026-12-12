@@ -71,10 +71,13 @@ Run the relevant tests without starting a server:
 `pytest.ini` supplies the repository and `app/` import roots for tests; individual
 test and page modules do not modify `sys.path`.
 
-The initial UI uses a light green-and-white theme from `.streamlit/config.toml`,
-native bordered sections and responsive columns. Missing data/results show
-empty states, without demonstration scores or charts. Vehicle inputs still use
-the clearly labelled temporary catalog.
+The UI uses a light green-and-white theme, Tajawal with Arabic-compatible
+fallbacks, rounded cards and shared text banners. Prediction inputs sit on the
+right on desktop and stack ahead of the price/summary cards on mobile. Home has
+working links to all other pages. Missing data/results show unavailable statistics
+and separate validation/test tables, without invented scores, prices or charts.
+Vehicle inputs still use the clearly labelled temporary catalog. No local banner
+image is available yet; the current gradient banner can receive one later.
 
 After source modules have been reorganized, stop any older Streamlit process
 with **Ctrl+C** in its terminal, then launch the command above again. In

@@ -101,9 +101,11 @@ def test_missing_data_and_results_do_not_fabricate_values(tmp_path, monkeypatch)
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
     at = navigate(app(), "استكشاف البيانات")
     assert any("لا توجد بيانات منظّفة" in item.value for item in at.info)
-    assert not at.metric and not at.dataframe
+    assert len(at.metric) == 3
+    assert all(item.value == "غير متاح" for item in at.metric)
+    assert not at.dataframe and not at.get("echarts_chart")
     navigate(at, "الموديلات والنتائج")
-    assert len(at.dataframe) == 1
+    assert len(at.dataframe) == 2
     assert list(at.dataframe[0].value["النموذج"]) == results.MODEL_NAMES
     for table in at.dataframe:
         assert (table.value.iloc[:, 1:] == "غير متاح").all().all()
@@ -147,13 +149,14 @@ def test_incompatible_schema_and_multiple_files_are_explicit(tmp_path, monkeypat
     source.write_text("price,make\n50000,Toyota\n", encoding="utf-8")
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
     at = navigate(app(), "استكشاف البيانات")
-    assert at.warning and not at.metric
-    assert any("عمود سعر العرض" in item.value for item in at.caption)
+    assert any("الأعمدة غير متوافقة" in item.value for item in at.warning)
+    assert all(item.value == "غير متاح" for item in at.metric)
+    assert not at.dataframe and not at.get("echarts_chart")
     source.with_name("other.csv").write_bytes(source.read_bytes())
     at.run()
     assert not at.exception
     assert any("أكثر من ملف" in item.value for item in at.warning)
-    assert not at.metric
+    assert all(item.value == "غير متاح" for item in at.metric)
 
 
 def test_partial_schema_and_no_valid_prices(tmp_path, monkeypatch):
@@ -176,7 +179,7 @@ def test_unknown_artifacts_are_detected_without_guessing_schema(tmp_path, monkey
     (tmp_path / "reports/evaluation.json").write_text("{}", encoding="utf-8")
     at.run()
     assert not at.exception
-    assert any("لم يُعتمدا" in item.value for item in at.warning)
+    assert any("قيد التحقق" in item.value for item in at.warning)
     assert len(at.get("echarts_chart")) == 0
 
 
@@ -192,3 +195,24 @@ def test_preparing_display_data_does_not_mutate_source():
     assert prepared["asking_price_ils"].notna().sum() == 1
     assert prepared["model_year"].notna().sum() == 1
     assert prepared["make"].isna().sum() == 2
+
+
+def test_home_exploration_and_results_buttons_preserve_prediction_state():
+    at = app()
+    at.button(key="open_prediction").click().run()
+    at.selectbox(key="vehicle_make").select("Toyota").run()
+    at.selectbox(key="vehicle_model").select("Corolla").run()
+    at.selectbox(key="vehicle_fuel").select("Petrol").run()
+    at.number_input(key="vehicle_year").set_value(2020).run()
+    at.button(key="submit_specs").click().run()
+    snapshot = dict(at.session_state["submitted_specs"])
+    for key, page in (("open_data", "استكشاف البيانات"), ("open_results", "الموديلات والنتائج")):
+        navigate(at, "الرئيسية")
+        at.button(key=key).click().run()
+        assert not at.exception
+        assert at.radio(key="page_navigation").value == page
+        assert at.title[0].value == page
+    navigate(at, "توقّع السعر")
+    assert at.session_state["submitted_specs"] == snapshot
+    assert at.selectbox(key="vehicle_model").value == "Corolla"
+    assert at.button(key="submit_specs").proto.label == "توقّع السعر"

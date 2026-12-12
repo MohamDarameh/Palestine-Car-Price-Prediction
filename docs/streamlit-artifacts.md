@@ -57,12 +57,41 @@ add dummy exports or runtime module-reload code. Tests cover imports and all
 four pages in a fresh Python subprocess without starting a server.
 
 The first version uses native bordered containers and a light green-and-white
-theme in `.streamlit/config.toml`; `app/styles.py` only handles RTL and sidebar
-placement. Prediction columns stack on small screens with the manufacturer
-section first. Without a cleaned dataset, exploration shows labelled empty
-statistics/preview/chart sections. Results list the five planned models with
-unavailable status and reserve sections for cross-validation, final testing and
-feature importance. No price, score, ranking or chart data is fabricated.
+theme in `.streamlit/config.toml`. `app/styles.py` owns the shared text banner,
+RTL, card accents, selected navigation row, and responsive sidebar/content
+layout. Tajawal is requested via Google Fonts; Cairo, Segoe UI and sans-serif
+remain CSS fallbacks when it is unavailable. No font package is installed.
+
+There are no local banner images in the current checkout. Every page uses a
+native text banner with a subtle green gradient; an approved car/Palestine image
+can be supplied later. The reference screenshot is never used as a background.
+
+The prediction input card is the first column in source order and appears on
+the right in desktop RTL layout. Its two input columns retain the reactive
+manufacturer/model relationship. The price and submitted-summary cards form the
+left column. At narrow widths the input card stacks first, followed by price and
+summary; the primary submit button spans the input card. All existing widget
+keys and persistent draft/submission state remain unchanged.
+
+Home has three step cards and buttons to each of the other pages, all sharing
+the sidebar's `page_navigation` state. Exploration reserves three compact metric
+cards (each displaying "غير متاح" without data), a preview card and a two-by-two
+chart grid. Results list all five models with separate cross-validation and final
+test tables in native tabs, plus performance and importance placeholders. No
+price, score, ranking or chart data is fabricated.
+
+Manual visual verification after starting the documented command:
+
+- At desktop width, compare prediction input/right and result/summary/left
+  placement, the full-width button, readable Arabic, and pale-green active nav.
+- Collapse/reopen the sidebar and switch all four pages. Use all three Home
+  links and confirm that the sidebar selection follows each button.
+- Submit specifications, change drafts, navigate away/back and check that the
+  last valid summary remains independent of the editable fields.
+- At a phone width (for example 390 pixels), confirm input/price/summary order,
+  stacked Home cards, readable labels, and horizontally scrollable result tables.
+- Confirm that empty statistics say "غير متاح" and that no chart or price is
+  displayed before real artifacts are connected.
 
 ## Cleaned listings
 
