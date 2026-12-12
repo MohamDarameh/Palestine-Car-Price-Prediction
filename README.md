@@ -18,6 +18,18 @@ With the team file at `data/processed/palestine_cars_70_30.csv`, run `.\.venv\Sc
 
 Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command scores the selected models on the supplied test partition and saves them under `models/tuned_*.joblib`.
 
+## Reproduce the reported test results
+
+From the repository root, run the scoring command with the local split CSV at `data/processed/palestine_cars_70_30.csv` and the three saved models in `models/` (`real_median_baseline.joblib`, `tuned_random_forest.joblib`, and `tuned_svr.joblib`).
+
+```powershell
+.\.venv\Scripts\python.exe -m src.evaluation.score_holdout
+```
+
+The command reads the saved models and prints the test MAE in ILS for the original 1,748 listings and the 1,747 retained after the documented review. Supply `data/reference/listing_review_flags.csv` to reproduce the reviewed result. If the file is missing, the command prints the original score and marks the reviewed result unavailable. See the [evaluation report](reports/final-model-evaluation.md) for grouped CV results and the reason for the exclusion.
+
+To evaluate one trusted pipeline fitted only on the team training split, place it in `models/` and run `python -m src.evaluation.score_holdout --model my_pipeline.joblib`. The pipeline must accept the four raw features and return prices in ILS. No other model files are required.
+
 ## Run the training smoke test
 
 After local setup, run this command from the repository root in PowerShell.
