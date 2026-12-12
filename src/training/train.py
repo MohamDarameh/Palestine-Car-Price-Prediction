@@ -12,6 +12,7 @@ from sklearn.model_selection import KFold
 
 from src.data.preprocessing import build_pipeline
 from src.evaluation.evaluate import evaluate
+from src.training.model_factory import build_svr_pipeline
 
 
 def main():
@@ -25,20 +26,31 @@ def main():
     folds = list(splitter.split(X))
     forest = build_pipeline(RandomForestRegressor(random_state=seed))
     baseline = DummyRegressor(strategy="median")
+    models = [
+        ("Random Forest", forest, "random_forest"),
+        ("SVR", build_svr_pipeline(), "svr"),
+    ]
 
     print("Smoke test on example data | Validation MAE in ILS")
-    for name, estimator in [("Median baseline", baseline), ("Random Forest", forest)]:
+    for name, estimator in [("Median baseline", baseline)] + [
+        (name, estimator) for name, estimator, _ in models
+    ]:
         scores = evaluate(estimator, X, y, folds)
         print(f"{name}: folds {scores}, mean {mean(scores):,.0f}")
 
-    forest.fit(X, y)
-    path = root / "models" / "smoke_test_random_forest.joblib"
-    joblib.dump(forest, path)
-    reloaded = joblib.load(path)
     example = pd.DataFrame([{
         "make": "Toyota", "model": "Corolla", "model_year": 2018, "fuel_type": "Petrol",
     }])
-    print(f"Reloaded pipeline | Example prediction: {reloaded.predict(example)[0]:,.0f} ILS")
+    (root / "models").mkdir(exist_ok=True)
+    for name, estimator, filename in models:
+        estimator.fit(X, y)
+        path = root / "models" / f"smoke_test_{filename}.joblib"
+        joblib.dump(estimator, path)
+        reloaded = joblib.load(path)
+        print(
+            f"Reloaded {name} pipeline | Example prediction: "
+            f"{reloaded.predict(example)[0]:,.0f} ILS"
+        )
 
 
 if __name__ == "__main__":
