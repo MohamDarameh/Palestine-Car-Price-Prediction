@@ -6,10 +6,9 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 The shared training pipeline compares a median baseline, Random Forest and SVR on the private team split. See [the evaluation report](reports/final-model-evaluation.md) for fold scores, selected settings and test results.
 
-PAL-15 adds XGBoost to that shared preprocessing and evaluation workflow. See
-[the XGBoost guide](docs/xgboost.md) for its example-only checks and remaining
-dataset-contract alignment. The imported report is the team's existing RF/SVR
-report, not a result of training XGBoost in this branch.
+PAL-15 trains XGBoost on the frozen PAL-9 training partition using the shared
+preprocessing and evaluation workflow. Its grouped validation results and
+artifact paths are in the [XGBoost guide](docs/xgboost.md).
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
@@ -17,13 +16,19 @@ report, not a result of training XGBoost in this branch.
 
 ## Train on the local 70/30 data
 
-To reproduce the reported test scores, use the private `data/reference/listing_review_flags.csv` alongside the same split. Without the review file, the scorer includes the installment listing excluded from the report.
+```powershell
+.\.venv\Scripts\python.exe -m src.training.train --real-data --model xgboost
+```
 
-With the approved team file at `data/processed/palestine_cars_70_30.csv`, the shared real-data workflow uses the supplied split, checks vehicle-group separation, and evaluates the estimators on the same five grouped folds within training. It then refits each estimator on the training partition, prints overall and per-source test MAE in ILS, and saves fitted estimators under `models/real_*.joblib`. This branch retains that entry point and adds XGBoost; it has not run real-data training or final evaluation. The local v2/manifest handoff still needs alignment with this file contract before using it.
+This command compares XGBoost with the training median in five grouped training
+folds, then fits the saved XGBoost pipeline on the training partition. The
+held-out partition is checked for split integrity only. Running the module
+without arguments starts the example-data smoke test.
 
-Use `--real-data --model xgboost` only after that alignment and approval for final evaluation. `--model xgboost` alone retains the original example-only PAL-15 command. With no arguments the upstream real-data workflow is preserved and includes all registered models; use `--smoke-test` for examples.
-
-Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command scores the selected models on the supplied test partition and saves them under `models/tuned_*.joblib`.
+The separate legacy `--final-test` workflow and `src.training.tune` use the
+upstream `data/processed/palestine_cars_70_30.csv` contract and score the held-out
+rows. Reproducing the existing team report also requires the private
+`data/reference/listing_review_flags.csv` used for that report.
 
 ## Run the training smoke test
 

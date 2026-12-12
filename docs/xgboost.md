@@ -38,46 +38,66 @@ These are smoke-test scores on example data. The shared evaluator returns MAE. T
 
 The command writes the complete pipeline to `models/smoke_test_xgboost.joblib` and the dataset, fold settings, scores, parameters, and package versions to `models/smoke_test_xgboost.json`. Both files are local and Git-ignored.
 
-## Real-only training handoff
-
-The local PAL-9 candidate files are `data/processed/palestine_cars_model_cleaned_v2.csv`, `data/splits/split_manifest_70_30.csv` and `data/reference/training_price_exclusions.csv`. The manifest joins to v2 on `(dataset_source, source_row)` and uses the column `vehicle_group` for the vehicle grouping contract. The local validation found 4,080 train rows, 1,748 test rows, zero vehicle groups in both partitions and six training exclusion keys. The manifest is the membership source in the local handoff. The embedded v2 `split` column differs for 446 retained rows.
-
-The shared real-data entry point and PAL-16 fold generator are now present in
-`src/training/train.py`. `load_local_split()` uses five shuffled `GroupKFold`
-folds with seed 42, keeping `vehicle_group` values together. Preprocessing also
-includes the upstream model-name alias normalization. The `model_io.py`
-placeholder still has no functions; persistence follows the shared Joblib convention.
-
-The upstream real-data contract expects `data/processed/palestine_cars_70_30.csv`
-with its embedded `split` and optional `data/reference/listing_review_flags.csv`
-for final-test exclusions. That is not the same file contract as the local
-v2 + manifest + training-exclusions handoff described above. Do not rename files,
-switch split sources, or silently drop exclusion rules to make the command run.
-Those contracts must be aligned before market-data training. Identical seed/group
-settings alone do not guarantee identical folds if row membership/order differs.
-
-After contract alignment and authorization for final evaluation, the shared
-real-data entry point can select XGBoost with:
+## Train on real listings
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.training.train --real-data --model xgboost
 ```
 
-This command performs grouped validation **and final-test scoring**, so it was
-not run during integration. No arguments retain the upstream real-data default,
-now including XGBoost. Use `--smoke-test` for safe example-only checks.
+The PAL-9 handoff notebook `data/reference/01_Apply_Training_Exclusions.ipynb`
+exports `data/splits/split_manifest_70_30.csv` as the final membership list. It
+records the six training-only exclusions from
+`data/reference/training_price_exclusions.csv` and the group-level transfer that
+brought the holdout to 30%. The embedded split in
+`data/processed/palestine_cars_model_cleaned_v2.csv` precedes that transfer and
+differs on 446 retained rows.
 
-The initial real-only comparison calls the shared evaluator on the approved training rows and folds for both XGBoost and the training median. Record the dataset and split versions, per-fold MAE in ILS, mean and variability, and RMSE and R² when the shared evaluator supports them. Record any parameters chosen using training-fold validation and use the team's evaluation procedure once the selected pipeline is frozen. PAL-15 has not yet produced a fitted real-data pipeline, validation report or final-test result. The existing metadata writer records smoke runs only.
+The loader validates a one-to-one join on `(dataset_source, source_row)` and
+keeps training rows in manifest file order. The six exclusions were already
+omitted from the manifest, and each exclusion key matched an original v2 training
+row. All 5,834 v2 rows were accounted for. The manifest contains 4,080 training
+and 1,748 held-out rows, with no `vehicle_group` spanning both partitions.
+
+The shared splitter uses five shuffled `GroupKFold` folds with seed 42. The
+validation sizes and median-baseline MAE match the
+[PAL-16 report](../reports/final-model-evaluation.md#grouped-validation-results-pal-16)
+in all five folds at the report's precision. Listing-level fold assignments
+were unavailable, so exact membership equivalence remains unverified. The
+comparison uses the fixed XGBoost parameters above without tuning. The shared
+evaluator reports MAE in ILS.
+
+| Fold | Validation rows | Median baseline MAE (ILS) | XGBoost MAE (ILS) |
+| --- | ---: | ---: | ---: |
+| 1 | 808 | 30,893.90 | 12,595.49 |
+| 2 | 816 | 33,123.99 | 11,068.72 |
+| 3 | 831 | 31,423.34 | 11,391.86 |
+| 4 | 810 | 32,573.31 | 12,138.78 |
+| 5 | 815 | 31,297.85 | 10,669.09 |
+| Unweighted mean | | 31,862.48 | 11,572.79 |
+| Population standard deviation across folds | | 842.20 | 702.81 |
+
+The command refits the full XGBoost pipeline on the 4,080 training rows and
+saves `models/real_training_only_xgboost.joblib` and
+`models/real_training_only_xgboost.json`. The metadata includes input SHA-256
+hashes, exclusion counts, grouping and fold settings, validation metrics,
+parameters and package versions. Both artifacts are Git-ignored. The example
+below returned 111,513.25 ILS before and after reload.
+
+The final test was not evaluated. A later final evaluation requires the
+team's approved final-scoring procedure for this handoff. The legacy
+`--final-test` entry point uses the separate upstream combined CSV contract.
 
 ## PAL-24 inference
 
-Load the trusted pipeline once from the agreed private model location. Pass a one-row raw DataFrame and display the returned float in ILS. The example below uses the smoke artifact to demonstrate the call. PAL-24 can use the same call with the approved real-data pipeline after handoff.
+Load the trusted pipeline once from the approved private model location. Pass a
+one-row raw DataFrame and display the returned float in ILS. This artifact is
+labelled as training-only pending final evaluation and handoff to PAL-24.
 
 ```python
 import joblib
 import pandas as pd
 
-pipeline = joblib.load("models/smoke_test_xgboost.joblib")
+pipeline = joblib.load("models/real_training_only_xgboost.joblib")
 vehicle = pd.DataFrame([{
     "make": "Toyota",
     "model": "Corolla",
