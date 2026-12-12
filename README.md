@@ -4,11 +4,46 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 ## Status and objectives
 
-The repository includes the shared training smoke test and XGBoost integration. See the [PAL-15 training and inference guide](docs/xgboost.md) for the command, example-data results and prerequisites for training on real listings.
+The shared training pipeline compares a median baseline, Random Forest and SVR on the private team split. See [the evaluation report](reports/final-model-evaluation.md) for fold scores, selected settings and test results.
+
+PAL-15 adds XGBoost to that shared preprocessing and evaluation workflow. See
+[the XGBoost guide](docs/xgboost.md) for its example-only checks and remaining
+dataset-contract alignment. The imported report is the team's existing RF/SVR
+report, not a result of training XGBoost in this branch.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
 3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
+
+## Train on the local 70/30 data
+
+To reproduce the reported test scores, use the private `data/reference/listing_review_flags.csv` alongside the same split. Without the review file, the scorer includes the installment listing excluded from the report.
+
+With the approved team file at `data/processed/palestine_cars_70_30.csv`, the shared real-data workflow uses the supplied split, checks vehicle-group separation, and evaluates the estimators on the same five grouped folds within training. It then refits each estimator on the training partition, prints overall and per-source test MAE in ILS, and saves fitted estimators under `models/real_*.joblib`. This branch retains that entry point and adds XGBoost; it has not run real-data training or final evaluation. The local v2/manifest handoff still needs alignment with this file contract before using it.
+
+Use `--real-data --model xgboost` only after that alignment and approval for final evaluation. `--model xgboost` alone retains the original example-only PAL-15 command. With no arguments the upstream real-data workflow is preserved and includes all registered models; use `--smoke-test` for examples.
+
+Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command scores the selected models on the supplied test partition and saves them under `models/tuned_*.joblib`.
+
+## Run the training smoke test
+
+After local setup, run this command from the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training.train --smoke-test
+```
+
+The smoke test compares the baseline, Random Forest, SVR and XGBoost on ten fictional listings. It saves the fitted pipelines under `models/smoke_test_*.joblib`, reloads them and predicts an asking price from one raw listing. The XGBoost smoke run also records its example-only metadata in `models/smoke_test_xgboost.json`.
+
+SVR uses an RBF kernel with fixed starting settings (`C=1.0`, `epsilon=0.1`, `gamma="scale"`). The shared preprocessing standardizes model year and encodes categories. SVR also standardizes training prices using `TransformedTargetRegressor`, which automatically converts predictions back to ILS. All learned transformations are fitted within each training fold.
+
+On the fictional sample, mean validation MAE is 14,200 ILS for the baseline, 10,035 ILS for Random Forest and approximately 8,000 ILS for SVR. These figures do not establish which model performs best on real listings.
+
+Run the SVR behavior checks with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
 ## Planned workflow
 
