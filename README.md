@@ -4,7 +4,7 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 ## Status and objectives
 
-The repository layout, dependency list and initial configuration are in place. The Python files are implementation placeholders. Dataset preparation, training, evaluation and the Streamlit interface are planned. There are no model scores or trained artifacts in this checkout.
+The repository includes the shared training smoke test and XGBoost integration. See the [PAL-15 training and inference guide](docs/xgboost.md) for the command, example-data results and prerequisites for training on real listings.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
