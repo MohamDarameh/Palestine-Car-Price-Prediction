@@ -1,4 +1,4 @@
-"""PAL-24 navigation, prediction persistence, and teammate page handoffs."""
+"""PAL-24 navigation, prediction persistence, and PAL-23 results."""
 
 import subprocess
 import sys
@@ -38,9 +38,11 @@ def test_shared_paths_work_from_another_working_directory(tmp_path, monkeypatch)
     assert paths.project_path("reports") == REPO_ROOT / "reports"
     assert paths.project_path("models") == REPO_ROOT / "models"
     at = app()
-    for page in ("استكشاف البيانات", "الموديلات والنتائج"):
-        navigate(at, page)
-        assert any("قيد الإعداد" in item.value for item in at.info)
+    navigate(at, "استكشاف البيانات")
+    assert any("قيد الإعداد" in item.value for item in at.info)
+    navigate(at, "الموديلات والنتائج")
+    assert len(at.table) == 1
+    assert not at.info
 
 
 def test_startup_in_a_fresh_python_process():
@@ -89,14 +91,27 @@ def test_home_button_updates_navigation_and_preserves_prediction_draft():
     assert at.number_input(key="vehicle_year").value == 2020
 
 
-def test_teammate_pages_are_handoffs_without_analysis_or_comparisons(tmp_path, monkeypatch):
+def test_exploration_placeholder_without_private_files(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
-    at = app()
-    for page in ("استكشاف البيانات", "الموديلات والنتائج"):
-        navigate(at, page)
-        assert any("قيد الإعداد" in item.value for item in at.info)
-        assert not at.metric and not at.dataframe
-        assert not at.get("echarts_chart") and not at.get("tab_container")
+    at = navigate(app(), "استكشاف البيانات")
+    assert any("قيد الإعداد" in item.value for item in at.info)
+    assert not at.metric and not at.dataframe and not at.table
+    assert not at.get("echarts_chart") and not at.get("tab_container")
+
+
+def test_results_match_interim_report_without_private_files(tmp_path, monkeypatch):
+    report = (REPO_ROOT / "reports/final-model-evaluation.md").read_text(encoding="utf-8")
+    rows = [line.strip("|").split("|") for line in report.splitlines() if line.startswith("|")][2:8]
+    expected = [[v.strip().replace("Pending", "بانتظار التقييم") for v in row[1:]] for row in rows]
+    monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
+    at = navigate(app(), "الموديلات والنتائج")
+    table = at.table[0].value
+    assert list(table.columns) == ["النموذج", "التحقق المتقاطع", "الاختبار الأصلي", "بعد المراجعة"]
+    assert table.iloc[:, 0].tolist() == [
+        "وسيط أسعار التدريب", "Random Forest", "SVR", "XGBoost", "Linear Regression", "Decision Tree",
+    ]
+    assert table.iloc[:, 1:].values.tolist() == expected
+    assert any("1,748" in item.value and "1,747" in item.value for item in at.caption)
 
 
 def test_home_navigation_buttons_preserve_prediction_state():

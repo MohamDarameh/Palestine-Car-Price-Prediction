@@ -6,16 +6,11 @@
 - [PAL-22](https://linear.app/palestine-car-ml/issue/PAL-22/build-the-data-exploration-page): Deaa owns the cleaned-data exploration page.
 - [PAL-23](https://linear.app/palestine-car-ml/issue/PAL-23/build-the-training-and-models-page): Yahya owns training settings, model comparisons and evaluation results.
 
-This branch keeps PAL-24's Home, prediction interface, validation, persistent
-inputs and submitted summary. `app/pages/data_exploration.py` and
-`app/pages/results.py` are only navigation handoffs for teammate-owned pages;
-they do not load datasets/results, compute statistics, create charts, compare
-models or show feature importance. PAL-24's per-car results remain in
-`app/pages/prediction.py` as `render_result()` and `render_summary()`.
-
-The data reader/cleaner previously added with the exploration page has been
-removed. `src/data/data_loader.py` is restored to its original empty placeholder.
-No existing datasets, artifacts or teammate implementation were changed.
+The prediction page retains submitted specifications. PAL-22 remains a placeholder.
+PAL-23 displays aggregate scores from the [interim report](../reports/final-model-evaluation.md).
+Update the table in `app/pages/results.py` when scores change. The page tests
+compare every displayed score with the report, including pending entries.
+The interface requires no private listings or fitted pipelines to start.
 
 ## Application organization
 
@@ -30,7 +25,7 @@ app/
     home.py
     prediction.py
     data_exploration.py  # PAL-22 handoff only
-    results.py           # PAL-23 handoff only
+    results.py           # PAL-23 grouped CV and holdout results
 ```
 
 The entry point owns page configuration, shared state, the `page_navigation`
@@ -62,7 +57,3 @@ Once PAL-12's trusted fitted pipeline and input contract are delivered, build
 its raw one-row DataFrame, call the agreed pipeline's `predict()`, and display
 ILS without hand-encoding categories. The pipeline handles preprocessing.
 PAL-25 covers verifying the same inputs/artifact against the prediction script.
-
-Teammates can replace the two navigation handoffs with their PAL-22 and PAL-23
-page renderers while retaining the existing sidebar labels. This cleanup does
-not implement those tasks or change their Linear statuses.

@@ -4,11 +4,65 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 ## Status and objectives
 
-This branch implements PAL-24's Arabic Home and prediction views with custom sidebar navigation. The prediction page validates specifications and preserves the last valid submission; trained-model inference is not connected. Data exploration (PAL-22, Deaa) and training/model comparisons (PAL-23, Yahya) have navigation handoffs only, ready for their owners' implementations. Dataset preparation, training and evaluation utilities are still incomplete. There are no model scores or trained artifacts in this checkout.
+The shared training pipeline compares a median baseline, Random Forest and SVR on the private team split. See [the evaluation report](reports/final-model-evaluation.md) for fold scores, selected settings and test results.
+
+PAL-15 trains XGBoost on the frozen PAL-9 training partition using the shared
+preprocessing and evaluation workflow. Its grouped validation results and
+artifact paths are in the [XGBoost guide](docs/xgboost.md).
+
+The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. Data exploration is pending.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
 3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
+
+## Train on the local 70/30 data
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training.train --real-data --model xgboost
+```
+
+This command compares XGBoost with the training median in five grouped training
+folds, then fits the saved XGBoost pipeline on the training partition. The
+held-out partition is checked for split integrity only.
+
+Training and tuning use only training rows for fitting and validation. The loader checks vehicle groups across the split and returns (X, y, folds). Both commands ignore review flags. After model selection, score saved pipelines separately using PAL-18. Report the original 1,748 listings as primary and the reviewed 1,747 as a sensitivity check. If review flags are unavailable, report only the original score.
+
+With the team file at `data/processed/palestine_cars_70_30.csv`, run `.\.venv\Scripts\python.exe -m src.training.train`. The command uses the supplied split, checks vehicle-group separation, and evaluates all three estimators on the same five grouped folds within training. It then refits each estimator on the training partition and saves the fitted estimators under `models/real_*.joblib`.
+
+Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command refits the selected models on all training rows and saves them under `models/tuned_*.joblib`.
+
+## Reproduce the reported test results
+
+From the repository root, run the scoring command with the local split CSV at `data/processed/palestine_cars_70_30.csv` and the three saved models in `models/` (`real_median_baseline.joblib`, `tuned_random_forest.joblib`, and `tuned_svr.joblib`).
+
+```powershell
+.\.venv\Scripts\python.exe -m src.evaluation.score_holdout
+```
+
+The command reads the saved models and prints the test MAE in ILS for the original 1,748 listings and the 1,747 retained after the documented review. Supply `data/reference/listing_review_flags.csv` to reproduce the reviewed result. If the file is missing, the command prints the original score and marks the reviewed result unavailable. See the [evaluation report](reports/final-model-evaluation.md) for grouped CV results and the reason for the exclusion.
+
+To evaluate one trusted pipeline fitted only on the team training split, place it in `models/` and run `python -m src.evaluation.score_holdout --model my_pipeline.joblib`. The pipeline must accept the four raw features and return prices in ILS. No other model files are required.
+
+## Run the training smoke test
+
+After local setup, run this command from the repository root in PowerShell.
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training.train --smoke-test
+```
+
+The smoke test compares the baseline, Random Forest, SVR and XGBoost on ten fictional listings. It saves the fitted pipelines under `models/smoke_test_*.joblib`, reloads them and predicts an asking price from one raw listing. The XGBoost smoke run also records its example-only metadata in `models/smoke_test_xgboost.json`.
+
+SVR uses an RBF kernel with fixed starting settings (`C=1.0`, `epsilon=0.1`, `gamma="scale"`). The shared preprocessing standardizes model year and encodes categories. SVR also standardizes training prices using `TransformedTargetRegressor`, which automatically converts predictions back to ILS. All learned transformations are fitted within each training fold.
+
+On the fictional sample, mean validation MAE is 14,200 ILS for the baseline, 10,035 ILS for Random Forest and approximately 8,000 ILS for SVR. These figures do not establish which model performs best on real listings.
+
+Run the SVR behavior checks with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
 ## Planned workflow
 
@@ -30,7 +84,7 @@ This branch implements PAL-24's Arabic Home and prediction views with custom sid
 | `src/training/`, `src/evaluation/` | Model construction, training, tuning, persistence and shared scoring |
 | `models/` | Locally stored fitted pipelines |
 | `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
-| `app/pages/` | Home and prediction renderers; navigation handoffs for PAL-22 and PAL-23 |
+| `app/pages/` | Home, prediction form, training results and PAL-22 placeholder |
 | `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
 | `app/demo_catalog.py` | Clearly labelled temporary vehicle options for the prediction UI |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
@@ -55,7 +109,7 @@ From the repository root, launch the interface with:
 ```
 
 The UI works without a trained artifact and clearly reports unavailable predictions.
-The data exploration and training/models entries show page-handoff messages.
+The results page displays published scores without loading private data.
 Pages are imported from `app/pages/` and render only when the
 entry point dispatches them. `.streamlit/config.toml` disables Streamlit's automatic
 page list so the existing sidebar radio remains the sole navigation control.
@@ -75,16 +129,7 @@ test and page modules do not modify `sys.path`.
 The UI uses a light green-and-white theme, Tajawal with Arabic-compatible
 fallbacks, rounded cards and shared text banners. Prediction inputs sit on the
 right on desktop and stack ahead of the price/summary cards on mobile. Home has
-working links to all navigation targets. The teammate-owned pages have simple
-handoff messages, without data loading, charts or model comparison tables.
-Vehicle inputs still use the clearly labelled temporary catalog. No local banner
-image is available yet; the current gradient banner can receive one later.
-
-After source modules have been reorganized, stop any older Streamlit process
-with **Ctrl+C** in its terminal, then launch the command above again. The
-PAL-24 pages no longer import the removed exploration-specific loading helpers.
-No runtime reload workarounds are used. Session inputs survive page navigation,
-but restart with the server.
+working links to all navigation targets. Vehicle inputs use the temporary demonstration catalog.
 
 ## Team and access
 
