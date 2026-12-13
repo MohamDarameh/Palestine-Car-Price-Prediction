@@ -24,3 +24,37 @@ python -m src.evaluation.score_holdout --model real_training_only_decision_tree.
 | Decision Tree | 14,260.36 | 15,807.02 |
 
 The optional review flags were unavailable for this run, so these holdout scores use all 1,748 listings.
+
+## PAL-17 follow-up on training folds only
+
+Run `python -m src.training.tune_linear_tree` from the repository root with the same three
+private inputs. This follow-up came after the PAL-13 test results above. We used the 4,080
+training listings, five shuffled vehicle-group folds (seed 42) and mean fold MAE in ILS.
+Each candidate fits a fresh preprocessing pipeline inside each fold. Validation fold sizes
+were 808, 816, 831, 810 and 815. SD is the population standard deviation of fold MAE.
+
+Linear Regression retained the intercept. For Decision Tree, the lowest mean MAE came
+from unrestricted depth and two samples per leaf, with absolute error and seed 42 fixed.
+That reduced validation MAE by 981.10 ILS from the original depth-12, five-sample tree.
+SVR still had lower validation MAE (10,286.46 ILS) and remains the application model.
+
+The follow-up neither scored the holdout nor replaced any saved pipeline. The original
+15,807.02 ILS test MAE belongs to the fixed tree only. The winning validation score
+may be optimistic because the same folds were used for selection and comparison.
+
+| Model | Intercept | Depth | Min. leaf | Mean MAE | SD | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Fold 5 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Linear Regression | True | - | - | 13557.13 | 673.91 | 14564.29 | 13084.58 | 12976.86 | 14169.59 | 12990.32 |
+| Linear Regression | False | - | - | 13564.18 | 700.09 | 14600.03 | 13093.93 | 12956.97 | 14212.26 | 12957.71 |
+| Decision Tree | - | None | 2 | 13279.26 | 439.05 | 12994.85 | 13102.08 | 13355.11 | 14093.18 | 12851.07 |
+| Decision Tree | - | 16 | 2 | 13441.87 | 529.74 | 13183.53 | 13596.27 | 12755.99 | 14351.65 | 13321.90 |
+| Decision Tree | - | None | 5 | 13866.26 | 824.68 | 14722.25 | 13347.11 | 13139.08 | 15008.33 | 13114.51 |
+| Decision Tree | - | 16 | 5 | 13950.94 | 598.68 | 14250.76 | 13710.78 | 13663.68 | 14941.12 | 13188.37 |
+| Decision Tree | - | 12 | 5 | 14260.36 | 481.72 | 14602.63 | 14025.35 | 13750.56 | 15030.38 | 13892.86 |
+| Decision Tree | - | 12 | 2 | 14286.47 | 387.94 | 14051.44 | 14121.99 | 14368.54 | 14998.84 | 13891.54 |
+| Decision Tree | - | 12 | 10 | 14922.58 | 419.06 | 15032.16 | 14830.65 | 14303.62 | 15606.43 | 14840.03 |
+| Decision Tree | - | 16 | 10 | 14941.82 | 500.17 | 15063.98 | 14687.57 | 14458.35 | 15861.18 | 14638.01 |
+| Decision Tree | - | None | 10 | 14997.49 | 497.19 | 15159.89 | 14666.41 | 14491.20 | 15889.89 | 14780.03 |
+| Decision Tree | - | 8 | 5 | 15297.32 | 687.22 | 15684.35 | 14863.79 | 14521.34 | 16444.51 | 14972.62 |
+| Decision Tree | - | 8 | 2 | 15325.94 | 643.68 | 15444.59 | 14964.63 | 14393.73 | 16342.21 | 15484.52 |
+| Decision Tree | - | 8 | 10 | 15734.05 | 438.51 | 15621.04 | 15481.98 | 15220.05 | 16516.06 | 15831.12 |
