@@ -13,7 +13,7 @@ artifact paths are in the [XGBoost guide](docs/xgboost.md).
 The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. Data exploration is pending.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
-2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
+2. Compare five regressors using the same splits of real listings.
 3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
 
 ## Train on the local 70/30 data
@@ -69,7 +69,6 @@ Run the SVR behavior checks with:
 - Inspect the authorized data, document units and category labels, and review missing values, inconsistent spellings and repeated listings. Check the delivered columns against `config.yaml`.
 - Reserve real listings for final testing. Keep repeat listings for the same vehicle together where they can be identified. Fit learned preprocessing, including imputation, categorical encoding and any scaling, within each training fold.
 - Compare the training-median baseline with Linear Regression, Decision Tree, Random Forest, Support Vector Regression (SVR) and XGBoost. Use the same validation folds and scoring function across models. Choose settings from validation results before final test evaluation.
-- After the real-only comparison, generate synthetic examples from training rows within each fold. Check plausibility and distributions and evaluate on the same real validation rows. The augmentation settings in `config.yaml` are candidate experiments pending review of the new data.
 - The planned Streamlit app will load a saved pipeline, accept the confirmed vehicle inputs, and display an estimated asking price. Its exploration and results pages will use approved data and evaluation outputs.
 
 ## Repository structure
@@ -77,10 +76,9 @@ Run the SVR behavior checks with:
 | Path | Purpose |
 | --- | --- |
 | `data/raw/`, `data/reference/` | Authorized source files and private supporting material |
-| `data/processed/`, `data/splits/`, `data/synthetic/` | Clean data, split assignments and generated training examples |
+| `data/processed/`, `data/splits/` | Clean data and split assignments |
 | `notebooks/` | Exploration and explanations |
 | `src/data/`, `src/features/` | Data loading, preprocessing and feature engineering |
-| `src/augmentation/` | Training-data augmentation and validation |
 | `src/training/`, `src/evaluation/` | Model construction, training, tuning, persistence and shared scoring |
 | `models/` | Locally stored fitted pipelines |
 | `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
@@ -133,6 +131,6 @@ working links to all navigation targets. Vehicle inputs use the temporary demons
 
 ## Team and access
 
-Student 1 leads data engineering, Linear Regression and Decision Tree. Student 2 leads the shared ML pipeline, Random Forest, SVR and model comparison. Student 3 leads augmentation and its validation, XGBoost, and the main Streamlit interface and results views. Each student evaluates and saves their own models using the shared methodology.
+Student 1 leads data engineering, Linear Regression and Decision Tree. Student 2 leads the shared ML pipeline, Random Forest, SVR and model comparison. Student 3 leads XGBoost and the main Streamlit interface and results views. Each student evaluates and saves their own models using the shared methodology.
 
-Raw, processed and synthetic listings, restricted documents and fitted models stay outside Git. Confirm source permissions before sharing data, model artifacts or listing-level results. See the [team workflow and local handoff guide](docs/team-workflow.md).
+Raw and processed listings, restricted documents and fitted models stay outside Git. Confirm source permissions before sharing data, model artifacts or listing-level results. See the [team workflow and local handoff guide](docs/team-workflow.md).
