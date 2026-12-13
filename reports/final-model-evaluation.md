@@ -1,30 +1,37 @@
-# Final model evaluation
+# Interim model comparison (PAL-20)
 
-Tuned SVR had the lowest MAE among the three models below. Its predictions differed from asking prices by 12,020.06 ILS on average across the original holdout.
+Tuned SVR had the lowest mean absolute error (MAE) among the models evaluated so far. On the original holdout, its MAE was 12,020.06 ILS, which was 1,653.96 ILS lower than tuned Random Forest. The final ranking awaits holdout scores for XGBoost, Linear Regression and Decision Tree.
 
-| Model | Grouped CV MAE (ILS) | Original test MAE (ILS) | Reviewed test MAE (ILS) |
+| Model | Grouped CV MAE (ILS) | Original test MAE (ILS), n=1,748 | Test MAE after review (ILS), n=1,747 |
 | --- | ---: | ---: | ---: |
 | Training-median baseline | 31,862.48 | 35,646.02 | 35,635.26 |
 | Tuned Random Forest | 11,734.15 | 13,674.02 | 13,601.89 |
 | Tuned SVR | 10,286.46 | 12,020.06 | 11,947.68 |
+| XGBoost (fixed parameters) | 11,572.79 | Pending | Pending |
+| Linear Regression (Deaa) | Pending | Pending | Pending |
+| Decision Tree (Deaa) | Pending | Pending | Pending |
+
+[XGBoost validation results](../docs/xgboost.md) use fixed parameters. Random Forest and SVR used the same folds for tuning, so their validation scores may be optimistic.
 
 ## Evaluation method
 
-All three models used the same five shuffled vehicle-group folds (seed 42) over 4,080 training listings. Repeat listings in a vehicle group stayed together. The CV column is the unweighted mean of the five validation MAEs. For the tuned models, these are the folds used to select hyperparameters.
+All four models with validation scores used the same five shuffled vehicle-group folds (seed 42) over 4,080 training listings. Listings with the same recorded vehicle-group ID stayed together. The CV column is the unweighted mean of the five validation MAEs. For the tuned models, these are the folds used to select hyperparameters.
 
 The primary evaluation uses all 1,748 original holdout listings. The reviewed column is a sensitivity check on 1,747 listings. After reviewing test errors, the team excluded one installment advertisement because its full cash asking price could not be verified. The exclusion applied only to test scoring. The training folds and fitted models were unchanged.
 
+Run `python -m src.evaluation.score_holdout` from the repository root to reproduce the two test columns from the saved models. The [README](../README.md#reproduce-the-reported-test-results) lists the required files.
+
 ## Grouped validation results (PAL-16)
 
-Each cell reports validation MAE in ILS. Each fit used the other four folds, including for preprocessing and SVR target scaling.
+The four model columns report validation MAE in ILS. Each fit used the other four folds, including for preprocessing and SVR target scaling.
 
-| Fold | Validation listings | Median baseline | Tuned Random Forest | Tuned SVR |
-| --- | ---: | ---: | ---: | ---: |
-| 1 | 808 | 30,893.90 | 11,762.38 | 10,908.40 |
-| 2 | 816 | 33,123.99 | 11,147.80 | 9,403.91 |
-| 3 | 831 | 31,423.34 | 11,850.12 | 10,183.42 |
-| 4 | 810 | 32,573.31 | 12,457.72 | 11,141.66 |
-| 5 | 815 | 31,297.85 | 11,452.71 | 9,794.91 |
+| Fold | Validation listings | Median baseline | Tuned Random Forest | Tuned SVR | XGBoost (fixed parameters) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 808 | 30,893.90 | 11,762.38 | 10,908.40 | 12,595.49 |
+| 2 | 816 | 33,123.99 | 11,147.80 | 9,403.91 | 11,068.72 |
+| 3 | 831 | 31,423.34 | 11,850.12 | 10,183.42 | 11,391.86 |
+| 4 | 810 | 32,573.31 | 12,457.72 | 11,141.66 | 12,138.78 |
+| 5 | 815 | 31,297.85 | 11,452.71 | 9,794.91 | 10,669.09 |
 
 ## Hyperparameter search (PAL-17)
 

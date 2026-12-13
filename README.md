@@ -10,8 +10,10 @@ PAL-15 trains XGBoost on the frozen PAL-9 training partition using the shared
 preprocessing and evaluation workflow. Its grouped validation results and
 artifact paths are in the [XGBoost guide](docs/xgboost.md).
 
+The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. The data page uses the private split CSV at `data/processed/palestine_cars_70_30.csv` to show training prices, fuel counts, and prices by year.
+
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
-2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
+2. Compare five regressors using the same splits of real listings.
 3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
 
 ## Train on the local 70/30 data
@@ -29,6 +31,18 @@ Training and tuning use only training rows for fitting and validation. The loade
 With the team file at `data/processed/palestine_cars_70_30.csv`, run `.\.venv\Scripts\python.exe -m src.training.train`. The command uses the supplied split, checks vehicle-group separation, and evaluates all three estimators on the same five grouped folds within training. It then refits each estimator on the training partition and saves the fitted estimators under `models/real_*.joblib`.
 
 Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command refits the selected models on all training rows and saves them under `models/tuned_*.joblib`.
+
+## Reproduce the reported test results
+
+From the repository root, run the scoring command with the local split CSV at `data/processed/palestine_cars_70_30.csv` and the three saved models in `models/` (`real_median_baseline.joblib`, `tuned_random_forest.joblib`, and `tuned_svr.joblib`).
+
+```powershell
+.\.venv\Scripts\python.exe -m src.evaluation.score_holdout
+```
+
+The command reads the saved models and prints the test MAE in ILS for the original 1,748 listings and the 1,747 retained after the documented review. Supply `data/reference/listing_review_flags.csv` to reproduce the reviewed result. If the file is missing, the command prints the original score and marks the reviewed result unavailable. See the [evaluation report](reports/final-model-evaluation.md) for grouped CV results and the reason for the exclusion.
+
+To evaluate one trusted pipeline fitted only on the team training split, place it in `models/` and run `python -m src.evaluation.score_holdout --model my_pipeline.joblib`. The pipeline must accept the four raw features and return prices in ILS. No other model files are required.
 
 ## Run the training smoke test
 
@@ -61,7 +75,6 @@ Run the SVR behavior checks with:
 - Inspect the authorized data, document units and category labels, and review missing values, inconsistent spellings and repeated listings. Check the delivered columns against `config.yaml`.
 - Reserve real listings for final testing. Keep repeat listings for the same vehicle together where they can be identified. Fit learned preprocessing, including imputation, categorical encoding and any scaling, within each training fold.
 - Compare the training-median baseline with Linear Regression, Decision Tree, Random Forest, Support Vector Regression (SVR) and XGBoost. Use the same validation folds and scoring function across models. Choose settings from validation results before final test evaluation.
-- After the real-only comparison, generate synthetic examples from training rows within each fold. Check plausibility and distributions and evaluate on the same real validation rows. The augmentation settings in `config.yaml` are candidate experiments pending review of the new data.
 - The planned Streamlit app will load a saved pipeline, accept the confirmed vehicle inputs, and display an estimated asking price. Its exploration and results pages will use approved data and evaluation outputs.
 
 ## Repository structure
@@ -69,13 +82,15 @@ Run the SVR behavior checks with:
 | Path | Purpose |
 | --- | --- |
 | `data/raw/`, `data/reference/` | Authorized source files and private supporting material |
-| `data/processed/`, `data/splits/`, `data/synthetic/` | Clean data, split assignments and generated training examples |
+| `data/processed/`, `data/splits/` | Clean data and split assignments |
 | `notebooks/` | Exploration and explanations |
 | `src/data/`, `src/features/` | Data loading, preprocessing and feature engineering |
-| `src/augmentation/` | Training-data augmentation and validation |
 | `src/training/`, `src/evaluation/` | Model construction, training, tuning, persistence and shared scoring |
 | `models/` | Locally stored fitted pipelines |
-| `app/app.py`, `app/pages/` | Streamlit entry point and pages |
+| `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
+| `app/pages/` | Home, prediction form, training results and training-data exploration |
+| `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
+| `app/demo_catalog.py` | Clearly labelled temporary vehicle options for the prediction UI |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
 | `docs/` | Team responsibilities and data/model handoff instructions |
 | `config.yaml`, `requirements.txt` | Experiment settings and Python dependencies |
@@ -91,14 +106,37 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-These steps prepare the environment. After the interface is implemented and an authorized fitted pipeline is available locally, launch it with:
+From the repository root, launch the interface with:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app/app.py
 ```
 
+The UI works without a trained artifact and clearly reports unavailable predictions.
+The results page displays published scores without loading private data.
+Pages are imported from `app/pages/` and render only when the
+entry point dispatches them. `.streamlit/config.toml` disables Streamlit's automatic
+page list so the existing sidebar radio remains the sole navigation control.
+`app/paths.py` resolves data, configuration and artifact paths from `__file__`,
+independently of the working directory. See the
+[scope and handoff guide](docs/streamlit-artifacts.md) for ownership and remaining integration.
+
+Run the relevant tests without starting a server:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_app.py tests/test_pages.py -q
+```
+
+`pytest.ini` supplies the repository and `app/` import roots for tests; individual
+test and page modules do not modify `sys.path`.
+
+The UI uses a light green-and-white theme, Tajawal with Arabic-compatible
+fallbacks, rounded cards and shared text banners. Prediction inputs sit on the
+right on desktop and stack ahead of the price/summary cards on mobile. Home has
+working links to all navigation targets. Vehicle inputs use the temporary demonstration catalog.
+
 ## Team and access
 
-Student 1 leads data engineering, Linear Regression and Decision Tree. Student 2 leads the shared ML pipeline, Random Forest, SVR and model comparison. Student 3 leads augmentation and its validation, XGBoost, and the main Streamlit interface and results views. Each student evaluates and saves their own models using the shared methodology.
+Student 1 leads data engineering, Linear Regression and Decision Tree. Student 2 leads the shared ML pipeline, Random Forest, SVR and model comparison. Student 3 leads XGBoost and the main Streamlit interface and results views. Each student evaluates and saves their own models using the shared methodology.
 
-Raw, processed and synthetic listings, restricted documents and fitted models stay outside Git. Confirm source permissions before sharing data, model artifacts or listing-level results. See the [team workflow and local handoff guide](docs/team-workflow.md).
+Raw and processed listings, restricted documents and fitted models stay outside Git. Confirm source permissions before sharing data, model artifacts or listing-level results. See the [team workflow and local handoff guide](docs/team-workflow.md).
