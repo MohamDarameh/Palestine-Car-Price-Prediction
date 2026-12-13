@@ -1,0 +1,133 @@
+import streamlit as st
+
+from demo_catalog import (
+    DEMO_MODELS,
+    FUEL_LABELS,
+    MAKE_LABELS,
+    MAX_MODEL_YEAR,
+    MIN_MODEL_YEAR,
+)
+from styles import page_header
+
+
+def render_inputs():
+    with st.container(border=True, key="vehicle_inputs"):
+        st.subheader("مواصفات السيارة")
+        right, left = st.columns(2)
+        make = right.selectbox(
+            "الشركة المصنّعة",
+            options=list(DEMO_MODELS),
+            index=None,
+            format_func=MAKE_LABELS.get,
+            placeholder="اختر الشركة المصنّعة",
+            key="vehicle_make",
+            persist_state="session",
+        )
+        model_options = DEMO_MODELS.get(make, ())
+        # Reset before rendering the model widget, using the new manufacturer's options.
+        if (
+            st.session_state.get("vehicle_model") is not None
+            and st.session_state.vehicle_model not in model_options
+        ):
+            st.session_state.vehicle_model = None
+        model = left.selectbox(
+            "موديل السيارة",
+            options=model_options,
+            index=None,
+            disabled=make is None,
+            placeholder="اختر الموديل" if make else "اختر الشركة المصنّعة أولًا",
+            key="vehicle_model",
+            persist_state="session",
+        )
+        model_year = right.number_input(
+            "سنة الصنع",
+            min_value=MIN_MODEL_YEAR,
+            max_value=MAX_MODEL_YEAR,
+            value=None,
+            step=1,
+            placeholder="أدخل سنة الصنع",
+            key="vehicle_year",
+            persist_state="session",
+        )
+        fuel_type = left.selectbox(
+            "نوع الوقود",
+            options=list(FUEL_LABELS),
+            index=None,
+            format_func=FUEL_LABELS.get,
+            placeholder="اختر نوع الوقود",
+            key="vehicle_fuel",
+            persist_state="session",
+        )
+
+        st.caption(
+            f"خيارات تجريبية مؤقتة فقط · سنة الصنع من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
+        )
+
+        with st.container(horizontal_alignment="right"):
+            submit_clicked = st.button(
+                "توقّع السعر", type="primary", key="submit_specs",
+                width="stretch", icon=":material/directions_car:",
+            )
+        if submit_clicked:
+            errors = []
+            if make not in DEMO_MODELS:
+                errors.append("يرجى اختيار الشركة المصنّعة.")
+            if model not in DEMO_MODELS.get(make, ()):
+                errors.append("يرجى اختيار موديل متوافق مع الشركة المصنّعة.")
+            if (
+                type(model_year) is not int
+                or not MIN_MODEL_YEAR <= model_year <= MAX_MODEL_YEAR
+            ):
+                errors.append(
+                    f"يرجى إدخال سنة صنع صحيحة بين {MIN_MODEL_YEAR} و{MAX_MODEL_YEAR}."
+                )
+            if fuel_type not in FUEL_LABELS:
+                errors.append("يرجى اختيار نوع الوقود.")
+            for message in errors:
+                st.error(message)
+            if not errors:
+                # Independent snapshot: editing widgets never changes the last submission.
+                st.session_state.submitted_specs = {
+                    "make": make,
+                    "model": model,
+                    "model_year": model_year,
+                    "fuel_type": fuel_type,
+                }
+
+
+def render_result():
+    with st.container(border=True, key="price_card"):
+        st.subheader("السعر التقديري", icon=":material/sell:")
+        if st.session_state.submitted_specs is None:
+            st.subheader("بانتظار المواصفات")
+            st.markdown("أدخل المواصفات واضغط توقّع السعر.")
+        else:
+            st.subheader("قريبًا")
+            st.markdown("التوقّع غير متاح حاليًا؛ لم يتم ربط النموذج المدرّب بعد.")
+        st.caption("السعر التقديري عند توفره قد يختلف حسب حالة السيارة والسوق.")
+
+
+def render_summary():
+    with st.container(border=True, key="summary_card"):
+        st.subheader("ملخص المواصفات", icon=":material/format_list_bulleted:")
+        submitted = st.session_state.submitted_specs
+        if submitted is None:
+            st.caption("ستظهر هنا مواصفات آخر إرسال صالح.")
+        else:
+            st.caption("آخر مواصفات أرسلتها بنجاح")
+            st.markdown(f"**الشركة المصنّعة:** {MAKE_LABELS[submitted['make']]}")
+            st.markdown(f"**موديل السيارة:** {submitted['model']}")
+            st.markdown(f"**سنة الصنع:** {submitted['model_year']}")
+            st.markdown(f"**نوع الوقود:** {FUEL_LABELS[submitted['fuel_type']]}")
+
+
+def render():
+    page_header("🚗 قدّر سعر سيارتك", "أدخل مواصفات السيارة لمعرفة سعرها التقديري.")
+    # First in the DOM is the right-hand input card; it stacks first on mobile.
+    with st.container(key="prediction_layout"):
+        input_column, result_column = st.columns([1.05, 1], gap="medium")
+        with input_column:
+            render_inputs()
+        with result_column:
+            render_result()
+            render_summary()

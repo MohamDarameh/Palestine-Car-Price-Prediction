@@ -10,6 +10,8 @@ PAL-15 trains XGBoost on the frozen PAL-9 training partition using the shared
 preprocessing and evaluation workflow. Its grouped validation results and
 artifact paths are in the [XGBoost guide](docs/xgboost.md).
 
+The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. Data exploration is pending.
+
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
 3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
@@ -81,7 +83,10 @@ Run the SVR behavior checks with:
 | `src/augmentation/` | Training-data augmentation and validation |
 | `src/training/`, `src/evaluation/` | Model construction, training, tuning, persistence and shared scoring |
 | `models/` | Locally stored fitted pipelines |
-| `app/app.py`, `app/pages/` | Streamlit entry point and pages |
+| `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
+| `app/pages/` | Home, prediction form, training results and PAL-22 placeholder |
+| `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
+| `app/demo_catalog.py` | Clearly labelled temporary vehicle options for the prediction UI |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
 | `docs/` | Team responsibilities and data/model handoff instructions |
 | `config.yaml`, `requirements.txt` | Experiment settings and Python dependencies |
@@ -97,11 +102,34 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-These steps prepare the environment. After the interface is implemented and an authorized fitted pipeline is available locally, launch it with:
+From the repository root, launch the interface with:
 
 ```powershell
 .\.venv\Scripts\python.exe -m streamlit run app/app.py
 ```
+
+The UI works without a trained artifact and clearly reports unavailable predictions.
+The results page displays published scores without loading private data.
+Pages are imported from `app/pages/` and render only when the
+entry point dispatches them. `.streamlit/config.toml` disables Streamlit's automatic
+page list so the existing sidebar radio remains the sole navigation control.
+`app/paths.py` resolves data, configuration and artifact paths from `__file__`,
+independently of the working directory. See the
+[scope and handoff guide](docs/streamlit-artifacts.md) for ownership and remaining integration.
+
+Run the relevant tests without starting a server:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/test_app.py tests/test_pages.py -q
+```
+
+`pytest.ini` supplies the repository and `app/` import roots for tests; individual
+test and page modules do not modify `sys.path`.
+
+The UI uses a light green-and-white theme, Tajawal with Arabic-compatible
+fallbacks, rounded cards and shared text banners. Prediction inputs sit on the
+right on desktop and stack ahead of the price/summary cards on mobile. Home has
+working links to all navigation targets. Vehicle inputs use the temporary demonstration catalog.
 
 ## Team and access
 
