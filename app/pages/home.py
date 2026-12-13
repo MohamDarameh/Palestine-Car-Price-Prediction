@@ -25,7 +25,7 @@ def render():
             "قدّر سعر سيارتك", type="primary", key="open_prediction",
             on_click=open_prediction, icon=":material/directions_car:",
         )
-    st.caption("يمكنك تجربة إدخال المواصفات الآن؛ سيصبح تقدير السعر متاحًا بعد ربط النموذج.")
+    st.caption("أدخل مواصفات السيارة لتقدير سعر العرض بالشيكل باستخدام نموذج SVR.")
     st.subheader("ثلاث خطوات بسيطة")
     steps = (
         ("١ · اختر المواصفات", "حدّد الشركة والموديل وسنة الصنع ونوع الوقود.", ":material/tune:"),

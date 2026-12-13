@@ -10,7 +10,7 @@ PAL-15 trains XGBoost on the frozen PAL-9 training partition using the shared
 preprocessing and evaluation workflow. Its grouped validation results and
 artifact paths are in the [XGBoost guide](docs/xgboost.md).
 
-The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. The data page uses the private split CSV at `data/processed/palestine_cars_70_30.csv` to show training prices, fuel counts, and prices by year.
+The Arabic Streamlit app compares five regressors and a median baseline. It estimates asking prices in ILS using the tuned SVR, which had the lowest grouped validation MAE (10,286.46 ILS). See the [model handoff and verification](docs/streamlit-artifacts.md). The data page uses the private split CSV at `data/processed/palestine_cars_70_30.csv` to show training prices, fuel counts, and prices by year.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors using the same splits of real listings.
@@ -75,7 +75,7 @@ Run the SVR behavior checks with:
 - Inspect the authorized data, document units and category labels, and review missing values, inconsistent spellings and repeated listings. Check the delivered columns against `config.yaml`.
 - Reserve real listings for final testing. Keep repeat listings for the same vehicle together where they can be identified. Fit learned preprocessing, including imputation, categorical encoding and any scaling, within each training fold.
 - Compare the training-median baseline with Linear Regression, Decision Tree, Random Forest, Support Vector Regression (SVR) and XGBoost. Use the same validation folds and scoring function across models. Choose settings from validation results before final test evaluation.
-- The planned Streamlit app will load a saved pipeline, accept the confirmed vehicle inputs, and display an estimated asking price. Its exploration and results pages will use approved data and evaluation outputs.
+- Streamlit loads the verified local SVR pipeline for the four vehicle inputs. It displays the estimated asking price rounded to the nearest shekel.
 
 ## Repository structure
 
@@ -90,7 +90,7 @@ Run the SVR behavior checks with:
 | `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
 | `app/pages/` | Home, prediction form, training results and training-data exploration |
 | `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
-| `app/demo_catalog.py` | Clearly labelled temporary vehicle options for the prediction UI |
+| `app/demo_catalog.py` | Training-only vehicle options with a small offline fallback |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
 | `docs/` | Team responsibilities and data/model handoff instructions |
 | `config.yaml`, `requirements.txt` | Experiment settings and Python dependencies |
@@ -133,7 +133,7 @@ test and page modules do not modify `sys.path`.
 The UI uses a light green-and-white theme, Tajawal with Arabic-compatible
 fallbacks, rounded cards and shared text banners. Prediction inputs sit on the
 right on desktop and stack ahead of the price/summary cards on mobile. Home has
-working links to all navigation targets. Vehicle inputs use the temporary demonstration catalog.
+working links to all navigation targets. Place the approved private file at `models/tuned_svr.joblib` for estimates. Without the split CSV the vehicle menu is limited to six examples.
 
 ## Team and access
 

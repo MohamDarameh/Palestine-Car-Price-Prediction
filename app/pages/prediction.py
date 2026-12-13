@@ -1,29 +1,31 @@
 import streamlit as st
 
 from demo_catalog import (
-    DEMO_MODELS,
+    vehicle_catalog,
     FUEL_LABELS,
     MAKE_LABELS,
     MAX_MODEL_YEAR,
     MIN_MODEL_YEAR,
 )
 from styles import page_header
+from pages.inference import predict_price
 
 
 def render_inputs():
+    models = vehicle_catalog()
     with st.container(border=True, key="vehicle_inputs"):
         st.subheader("مواصفات السيارة")
         right, left = st.columns(2)
         make = right.selectbox(
             "الشركة المصنّعة",
-            options=list(DEMO_MODELS),
+            options=list(models),
             index=None,
-            format_func=MAKE_LABELS.get,
+            format_func=lambda name: MAKE_LABELS.get(name, name),
             placeholder="اختر الشركة المصنّعة",
             key="vehicle_make",
             persist_state="session",
         )
-        model_options = DEMO_MODELS.get(make, ())
+        model_options = models.get(make, ())
         # Reset before rendering the model widget, using the new manufacturer's options.
         if (
             st.session_state.get("vehicle_model") is not None
@@ -60,7 +62,7 @@ def render_inputs():
         )
 
         st.caption(
-            f"خيارات تجريبية مؤقتة فقط · سنة الصنع من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
+            f"نموذج SVR · السعر بالشيكل · سنة الصنع من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
         )
 
         with st.container(horizontal_alignment="right"):
@@ -70,9 +72,9 @@ def render_inputs():
             )
         if submit_clicked:
             errors = []
-            if make not in DEMO_MODELS:
+            if make not in models:
                 errors.append("يرجى اختيار الشركة المصنّعة.")
-            if model not in DEMO_MODELS.get(make, ()):
+            if model not in models.get(make, ()):
                 errors.append("يرجى اختيار موديل متوافق مع الشركة المصنّعة.")
             if (
                 type(model_year) is not int
@@ -102,8 +104,15 @@ def render_result():
             st.subheader("بانتظار المواصفات")
             st.markdown("أدخل المواصفات واضغط توقّع السعر.")
         else:
-            st.subheader("قريبًا")
-            st.markdown("التوقّع غير متاح حاليًا؛ لم يتم ربط النموذج المدرّب بعد.")
+            try:
+                price = predict_price(**st.session_state.submitted_specs)
+            except FileNotFoundError:
+                st.warning("ملف النموذج غير موجود. ضع tuned_svr.joblib في مجلد models.")
+            except (OSError, ValueError, ImportError):
+                st.warning("تعذّر التقدير. تحقّق من نسخة النموذج ومواصفات السيارة.")
+            else:
+                st.metric("سعر العرض المتوقع", f"{price:,.0f} ₪")
+                st.caption("التقدير لآخر مواصفات أرسلتها. قد يختلف سعر البيع الفعلي.")
         st.caption("السعر التقديري عند توفره قد يختلف حسب حالة السيارة والسوق.")
 
 
@@ -115,7 +124,7 @@ def render_summary():
             st.caption("ستظهر هنا مواصفات آخر إرسال صالح.")
         else:
             st.caption("آخر مواصفات أرسلتها بنجاح")
-            st.markdown(f"**الشركة المصنّعة:** {MAKE_LABELS[submitted['make']]}")
+            st.markdown(f"**الشركة المصنّعة:** {MAKE_LABELS.get(submitted['make'], submitted['make'])}")
             st.markdown(f"**موديل السيارة:** {submitted['model']}")
             st.markdown(f"**سنة الصنع:** {submitted['model_year']}")
             st.markdown(f"**نوع الوقود:** {FUEL_LABELS[submitted['fuel_type']]}")
