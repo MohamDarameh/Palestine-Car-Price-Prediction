@@ -26,8 +26,8 @@ def _read_handoff_file(root, path, columns):
     return frame.set_index(KEYS), sha256(raw).hexdigest()
 
 
-def load_manifest_training(root, features, target):
-    """Return manifest-ordered training rows and aggregate handoff provenance."""
+def _load_manifest(root, features, target, include_test=False):
+    """Validate the frozen handoff; expose holdout values only when requested."""
     cars, data_hash = _read_handoff_file(root, DATA_PATH, [*features, target, GROUP, "split"])
     manifest, manifest_hash = _read_handoff_file(root, SPLIT_PATH, [GROUP, "split"])
     exclusions, exclusions_hash = _read_handoff_file(root, EXCLUSIONS_PATH, ["reason"])
@@ -72,4 +72,18 @@ def load_manifest_training(root, features, target):
         "test_rows": len(test_groups),
         "embedded_split_disagreements": int(aligned["split"].ne(manifest["split"]).sum()),
     }
+    if include_test:
+        test = aligned.loc[~is_train, [*features, target, GROUP]]
+        return train, test, provenance
     return train, provenance
+
+
+def load_manifest_training(root, features, target):
+    """Return manifest-ordered training rows and aggregate handoff provenance."""
+    return _load_manifest(root, features, target)
+
+
+def load_manifest_holdout(root, features, target):
+    """Return the original, unreviewed holdout for scoring a frozen model."""
+    _, test, provenance = _load_manifest(root, features, target, include_test=True)
+    return test, provenance

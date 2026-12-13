@@ -12,6 +12,7 @@ from sklearn.pipeline import Pipeline
 
 from src.data.data_loader import DATA_PATH, EXCLUSIONS_PATH, GROUP, KEYS, SPLIT_PATH, load_manifest_training
 from src.training import train
+from src.training import tune_xgboost
 
 
 FEATURES = ["make", "model", "model_year", "fuel_type"]
@@ -134,3 +135,63 @@ def test_real_data_cli_uses_only_training_rows_and_reloads(handoff, monkeypatch,
     prediction = float(pipeline.predict(raw)[0])
     assert isfinite(prediction)
     assert f"Example prediction: {prediction:,.2f} ILS" in capsys.readouterr().out
+
+
+def test_tuning_freezes_training_selected_model_before_separate_holdout(handoff, monkeypatch):
+    import yaml
+
+    config = yaml.safe_load((Path(__file__).resolve().parents[1] / "config.yaml").read_text(encoding="utf-8"))
+    holdout_loader = tune_xgboost.load_manifest_holdout
+    fit = Pipeline.fit
+
+    def training_only_fit(pipeline, X, y, **kwargs):
+        assert set(X["make"]) == {"Toyota"}
+        assert max(y) <= 39000
+        return fit(pipeline, X, y, **kwargs)
+
+    def forbidden(*args, **kwargs):
+        pytest.fail("Tuning requested holdout values or final scoring attempted to fit.")
+
+    monkeypatch.setattr(Pipeline, "fit", training_only_fit)
+    monkeypatch.setattr(tune_xgboost, "load_manifest_holdout", forbidden)
+    metadata = tune_xgboost.tune(handoff, config, grid={"regressor__n_estimators": [2, 3]})
+    assert metadata["selection_uses_final_test"] is False
+    assert metadata["candidate_count"] == 2
+    assert metadata["selected_oof_metrics"]["rows"] == 10
+    diagnostics = pd.read_csv(handoff / "models/xgboost_oof_predictions.csv")
+    assert len(diagnostics) == 10 and diagnostics["fold"].value_counts().eq(2).all()
+    assert diagnostics.groupby(GROUP)["fold"].nunique().eq(1).all()
+    assert np.mean(metadata["selected_fold_mae_ils"]) == pytest.approx(metadata["selected_cv_mae_ils"])
+
+    monkeypatch.setattr(Pipeline, "fit", forbidden)
+    monkeypatch.setattr(tune_xgboost, "load_manifest_holdout", holdout_loader)
+    report = tune_xgboost.score_final(handoff, config)
+    assert report["metrics"]["rows"] == 2
+    assert report["artifact_sha256"] == metadata["artifact_sha256"]
+    with pytest.raises(FileExistsError, match="already exists"):
+        tune_xgboost.score_final(handoff, config)
+    with pytest.raises(FileExistsError, match="do not retune"):
+        tune_xgboost.tune(handoff, config)
+
+
+def test_relative_errors_and_zero_price_denominators():
+    metrics = tune_xgboost.regression_metrics([10000, 100000, 0], [5000, 95000, 100])
+    assert metrics["mae_ils"] == pytest.approx(10100 / 3)
+    assert metrics["percentage_error_rows"] == 2
+    assert metrics["mape_percent"] == pytest.approx(27.5)
+    assert metrics["within_10_percent"] == 50
+    assert metrics["within_20_percent"] == 50
+    assert tune_xgboost.regression_metrics([0], [100])["mape_percent"] is None
+    with pytest.raises(ValueError, match="finite"):
+        tune_xgboost.regression_metrics([100], [float("nan")])
+
+
+def test_final_scoring_rejects_changed_artifact_before_loading(handoff):
+    model_dir = handoff / "models"
+    model_dir.mkdir()
+    (model_dir / "tuned_xgboost.joblib").write_bytes(b"changed artifact")
+    (model_dir / "tuned_xgboost.json").write_text(json.dumps({
+        "selection_uses_final_test": False, "artifact_sha256": "not-the-artifact-hash",
+    }))
+    with pytest.raises(ValueError, match="unchanged"):
+        tune_xgboost.score_final(handoff, {})

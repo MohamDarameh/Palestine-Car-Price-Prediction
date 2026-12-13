@@ -83,15 +83,18 @@ hashes, exclusion counts, grouping and fold settings, validation metrics,
 parameters and package versions. Both artifacts are Git-ignored. The example
 below returned 111,513.25 ILS before and after reload.
 
-The final test was not evaluated. A later final evaluation requires the
-team's approved final-scoring procedure for this handoff. The legacy
-`--final-test` entry point uses the separate upstream combined CSV contract.
+The initial training-only run did not evaluate the final test. The later
+tuning and original-holdout evaluation are documented below. The legacy
+`src.training.train --final-test` entry point still uses the separate upstream
+combined CSV contract; it is not the command used for this XGBoost evaluation.
 
 ## PAL-24 inference
 
 Load the trusted pipeline once from the approved private model location. Pass a
 one-row raw DataFrame and display the returned float in ILS. This artifact is
-labelled as training-only pending final evaluation and handoff to PAL-24.
+labelled as the original fixed-parameter training-only baseline. The later
+`models/tuned_xgboost.joblib` uses the same raw-input interface; use it only
+after the team agrees on the model for PAL-24.
 
 ```python
 import joblib
@@ -106,3 +109,37 @@ vehicle = pd.DataFrame([{
 }])
 asking_price_ils = float(pipeline.predict(vehicle)[0])
 ```
+
+## XGBoost tuning and separate original-holdout scoring
+
+From the repository root, on a fresh experiment without an existing final-score
+file:
+
+```powershell
+.\.venv\Scripts\python.exe -m src.training.tune_xgboost
+.\.venv\Scripts\python.exe -m src.training.tune_xgboost --final-test
+```
+
+The first command uses the existing shared `GridSearchCV`/grouped-MAE approach
+with 25 predeclared candidates (including the fixed baseline). It only returns
+training data from the manifest loader. It refits the selected pipeline on all
+4,080 training rows, checks save/reload inference, and saves its SHA-256 and
+selection metadata before any test prediction. OOF diagnostics are computed
+with models fitted on the other four folds, but reuse selection folds and must
+not be described as nested CV or independent final evaluation.
+
+The second command loads that frozen model without fitting, validates data and
+artifact hashes, and scores all 1,748 original holdout listings. It does not
+guess the missing reviewed-test exclusion. Once the final-score file exists,
+both repeated scoring and retuning this experiment are refused. Do not delete
+the score file to continue optimizing on the holdout.
+
+On 2026-12-13, default-to-tuned grouped CV MAE changed from 11,572.79 to
+11,393.33 ILS. Original holdout MAE was 12,968.66 ILS, RMSE 25,952.76 ILS,
+R² 0.7598, MAPE 26.81%, and median APE 12.28%. These scores cannot be directly
+ranked against the team's post-review 1,747-row scores.
+
+See [the full tuning/evaluation report](../reports/xgboost-evaluation.md) for
+fold scores, limitations and the private artifact list. All listing-level CSVs
+and fitted models remain under Git-ignored `models/`. No RF/SVR results or model
+selection metadata were changed.

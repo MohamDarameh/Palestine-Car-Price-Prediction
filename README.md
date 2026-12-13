@@ -32,6 +32,12 @@ rows. Reproducing the existing team report also requires the private
 
 ## Run the training smoke test
 
+XGBoost now has a separate grouped tuning and frozen-model scoring workflow:
+see [XGBoost commands and handoff](docs/xgboost.md#xgboost-tuning-and-separate-original-holdout-scoring)
+and [its evaluation report](reports/xgboost-evaluation.md). On the original
+1,748-row holdout, tuned XGBoost MAE is 12,968.66 ILS. This is separate from the
+team's post-review 1,747-row report; it does not establish a project-wide winner.
+
 After local setup, run this command from the repository root in PowerShell.
 
 ```powershell
