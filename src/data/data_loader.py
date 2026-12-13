@@ -1,13 +1,16 @@
-"""Read the frozen PAL-9 handoff for training-only runs."""
+"""Load manifest training rows and separate holdout scoring cohorts."""
 
 from hashlib import sha256
 from io import BytesIO
+from pathlib import Path
 
 import pandas as pd
 
 
 KEYS = ["dataset_source", "source_row"]
+LISTING_KEYS = KEYS
 GROUP = "vehicle_group"
+REVIEW_PATH = Path("data/reference/listing_review_flags.csv")
 DATA_PATH = "data/processed/palestine_cars_model_cleaned_v2.csv"
 SPLIT_PATH = "data/splits/split_manifest_70_30.csv"
 EXCLUSIONS_PATH = "data/reference/training_price_exclusions.csv"
@@ -73,3 +76,33 @@ def load_manifest_training(root, features, target):
         "embedded_split_disagreements": int(aligned["split"].ne(manifest["split"]).sum()),
     }
     return train, provenance
+
+
+def load_holdout_split(root):
+    cars = pd.read_csv(root / "data/processed/palestine_cars_70_30.csv")
+    if (cars[GROUP].isna().any() or cars["split"].isna().any()
+            or set(cars["split"]) != {"train", "test"}):
+        raise ValueError("Each row needs a vehicle group and a train/test assignment.")
+    train = cars.loc[cars["split"].eq("train")]
+    test = cars.loc[cars["split"].eq("test")]
+    if set(train[GROUP]) & set(test[GROUP]):
+        raise ValueError("A vehicle group occurs on both sides of the holdout.")
+    return train, test
+
+
+def reviewed_holdout(test, review_path, *, expected_exclusions=None):
+    """Return the reviewed test rows, or None if the review file is absent."""
+    if not review_path.exists():
+        return None
+    reviews = pd.read_csv(review_path)
+    excluded = reviews.loc[reviews["status"].eq("excluded_from_final_evaluation")]
+    excluded_keys = pd.MultiIndex.from_frame(excluded[LISTING_KEYS])
+    test_keys = pd.MultiIndex.from_frame(test[LISTING_KEYS])
+    if not excluded_keys.is_unique or not excluded_keys.isin(test_keys).all():
+        raise ValueError("Each evaluation exclusion must identify a unique test listing.")
+    remove = test_keys.isin(excluded_keys)
+    if remove.sum() != len(excluded_keys):
+        raise ValueError("An evaluation exclusion matched multiple test rows.")
+    if expected_exclusions is not None and list(excluded_keys) != expected_exclusions:
+        raise ValueError(f"Expected the reported test exclusions {expected_exclusions}.")
+    return test.loc[~remove]
