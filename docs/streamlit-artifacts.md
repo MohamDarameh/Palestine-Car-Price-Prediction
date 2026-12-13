@@ -6,7 +6,7 @@
 - [PAL-22](https://linear.app/palestine-car-ml/issue/PAL-22/build-the-data-exploration-page): Deaa owns the cleaned-data exploration page.
 - [PAL-23](https://linear.app/palestine-car-ml/issue/PAL-23/build-the-training-and-models-page): Yahya owns training settings, model comparisons and evaluation results.
 
-The prediction page retains submitted specifications. PAL-22 remains a placeholder.
+The prediction page retains submitted specifications. PAL-22 shows aggregate training statistics and charts from the approved local split CSV. The page gives setup instructions when the CSV is missing.
 PAL-23 displays aggregate scores from the [interim report](../reports/final-model-evaluation.md).
 Update the table in `app/pages/results.py` when scores change. The page tests
 compare every displayed score with the report, including pending entries.
@@ -24,7 +24,7 @@ app/
     __init__.py
     home.py
     prediction.py
-    data_exploration.py  # PAL-22 handoff only
+    data_exploration.py  # PAL-22 training-data exploration
     results.py           # PAL-23 grouped CV and holdout results
 ```
 

@@ -39,7 +39,7 @@ def test_shared_paths_work_from_another_working_directory(tmp_path, monkeypatch)
     assert paths.project_path("models") == REPO_ROOT / "models"
     at = app()
     navigate(at, "استكشاف البيانات")
-    assert any("قيد الإعداد" in item.value for item in at.info)
+    assert any("ملف التقسيم المحلي المعتمد" in item.value for item in at.info)
     navigate(at, "الموديلات والنتائج")
     assert len(at.table) == 1
     assert not at.info
@@ -91,12 +91,27 @@ def test_home_button_updates_navigation_and_preserves_prediction_draft():
     assert at.number_input(key="vehicle_year").value == 2020
 
 
-def test_exploration_placeholder_without_private_files(tmp_path, monkeypatch):
+def test_exploration_guides_setup_without_private_files(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
     at = navigate(app(), "استكشاف البيانات")
-    assert any("قيد الإعداد" in item.value for item in at.info)
+    assert any("ملف التقسيم المحلي المعتمد" in item.value for item in at.info)
     assert not at.metric and not at.dataframe and not at.table
     assert not at.get("echarts_chart") and not at.get("tab_container")
+
+
+def test_exploration_uses_training_only(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
+    data = tmp_path / "data" / "processed"
+    data.mkdir(parents=True)
+    rows = ["make,model,model_year,fuel_type,asking_price_ils,split"]
+    rows += ["Toyota,Corolla,2020,petrol,50000,train"] * 20
+    rows += ["Toyota,Corolla,2020,diesel,999999,test"]
+    (data / "palestine_cars_70_30.csv").write_text("\n".join(rows), encoding="utf-8")
+
+    at = navigate(app(), "استكشاف البيانات")
+    assert [metric.value for metric in at.metric] == ["20", "50,000", "50,000"]
+    assert len(at.get("vega_lite_chart")) == 3
+    assert not at.info
 
 
 def test_results_match_interim_report_without_private_files(tmp_path, monkeypatch):
