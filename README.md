@@ -4,23 +4,31 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 ## Status and objectives
 
-The shared training pipeline runs on ten fictional listings in `examples/smoke_test_cars.csv`. Project evaluation on real listings and the Streamlit interface are pending.
+The shared training pipeline compares a median baseline, Random Forest and SVR on the private team split. See [the evaluation report](reports/final-model-evaluation.md) for fold scores, selected settings and test results.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
 3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
+
+## Train on the local 70/30 data
+
+Training and tuning use only training rows for fitting and validation. The loader checks vehicle groups across the split and returns (X, y, folds). Both commands ignore review flags. After model selection, score saved pipelines separately using PAL-18. Report the original 1,748 listings as primary and the reviewed 1,747 as a sensitivity check. If review flags are unavailable, report only the original score.
+
+With the team file at `data/processed/palestine_cars_70_30.csv`, run `.\.venv\Scripts\python.exe -m src.training.train`. The command uses the supplied split, checks vehicle-group separation, and evaluates all three estimators on the same five grouped folds within training. It then refits each estimator on the training partition and saves the fitted estimators under `models/real_*.joblib`.
+
+Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command refits the selected models on all training rows and saves them under `models/tuned_*.joblib`.
 
 ## Run the training smoke test
 
 After local setup, run this command from the repository root in PowerShell.
 
 ```powershell
-.\.venv\Scripts\python.exe -m src.training.train
+.\.venv\Scripts\python.exe -m src.training.train --smoke-test
 ```
 
-The command compares a training-median baseline, Random Forest and Support Vector Regression (SVR) on the same five folds and prints validation MAE in shekels. It then fits both model pipelines on all ten example rows, saves them to `models/smoke_test_random_forest.joblib` and `models/smoke_test_svr.joblib`, reloads them and predicts an asking price from one raw listing. These example results verify the workflow. Market performance will be measured using the team's real data and agreed splits.
+The smoke test compares the three estimators on ten fictional listings. It saves the fitted Random Forest and SVR pipelines to `models/smoke_test_random_forest.joblib` and `models/smoke_test_svr.joblib`, reloads them and predicts an asking price from one raw listing.
 
-SVR uses an RBF kernel with fixed starting settings (`C=1.0`, `epsilon=0.1`, `gamma="scale"`). The shared preprocessing standardizes model year and encodes categories. SVR also standardizes training prices using `TransformedTargetRegressor`, which automatically converts predictions back to ILS. All learned transformations are fitted within each training fold. Parameter tuning remains pending real data.
+SVR uses an RBF kernel with fixed starting settings (`C=1.0`, `epsilon=0.1`, `gamma="scale"`). The shared preprocessing standardizes model year and encodes categories. SVR also standardizes training prices using `TransformedTargetRegressor`, which automatically converts predictions back to ILS. All learned transformations are fitted within each training fold.
 
 On the fictional sample, mean validation MAE is 14,200 ILS for the baseline, 10,035 ILS for Random Forest and approximately 8,000 ILS for SVR. These figures do not establish which model performs best on real listings.
 
