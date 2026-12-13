@@ -10,7 +10,7 @@ PAL-15 trains XGBoost on the frozen PAL-9 training partition using the shared
 preprocessing and evaluation workflow. Its grouped validation results and
 artifact paths are in the [XGBoost guide](docs/xgboost.md).
 
-The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. Data exploration shows training-only aggregates when the private split CSV is available.
+The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. The data page uses the private split CSV at `data/processed/palestine_cars_70_30.csv` to show training prices, fuel counts, and prices by year.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors using the same splits of real listings.
