@@ -10,7 +10,7 @@ PAL-15 trains XGBoost on the frozen PAL-9 training partition using the shared
 preprocessing and evaluation workflow. Its grouped validation results and
 artifact paths are in the [XGBoost guide](docs/xgboost.md).
 
-The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. Data exploration is pending.
+The Arabic Streamlit app displays the interim comparison and training settings. The prediction form validates inputs but does not yet run a fitted model. The data page uses the private split CSV at `data/processed/palestine_cars_70_30.csv` to show training prices, fuel counts, and prices by year.
 
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors using the same splits of real listings.
@@ -82,7 +82,7 @@ Run the SVR behavior checks with:
 | `src/training/`, `src/evaluation/` | Model construction, training, tuning, persistence and shared scoring |
 | `models/` | Locally stored fitted pipelines |
 | `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
-| `app/pages/` | Home, prediction form, training results and PAL-22 placeholder |
+| `app/pages/` | Home, prediction form, training results and training-data exploration |
 | `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
 | `app/demo_catalog.py` | Clearly labelled temporary vehicle options for the prediction UI |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
