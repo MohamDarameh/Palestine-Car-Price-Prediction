@@ -13,7 +13,9 @@ import pandas as pd
 import yaml
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import GroupKFold, KFold
+from sklearn.tree import DecisionTreeRegressor
 
 from src.data.data_loader import GROUP, load_manifest_training
 from src.data.preprocessing import build_pipeline
@@ -27,8 +29,12 @@ def model_specs(seed, model_name="all"):
         "random_forest": ("Random Forest", lambda: build_pipeline(RandomForestRegressor(random_state=seed))),
         "svr": ("SVR", build_svr_pipeline),
         "xgboost": ("XGBoost", lambda: build_xgboost_pipeline(random_state=seed)),
+        "linear_regression": ("Linear Regression", lambda: build_pipeline(LinearRegression())),
+        "decision_tree": ("Decision Tree", lambda: build_pipeline(DecisionTreeRegressor(
+            criterion="absolute_error", max_depth=12, min_samples_leaf=5, random_state=seed,
+        ))),
     }
-    names = tuple(factories) if model_name == "all" else (model_name,)
+    names = ("random_forest", "svr", "xgboost") if model_name == "all" else (model_name,)
     return [(factories[name][0], factories[name][1](), name) for name in names]
 
 
@@ -103,7 +109,7 @@ def grouped_splitter(config):
     )
 
 
-def train_real_cv(root, config):
+def train_real_cv(root, config, model_name="xgboost"):
     """Compare on grouped training folds, then fit and verify a training-only artifact."""
     features = config["data"]["features"]
     target = config["data"]["target"]
@@ -111,7 +117,7 @@ def train_real_cv(root, config):
     X, y = train[features], train[target]
     splitter = grouped_splitter(config)
     folds = list(splitter.split(X, y, groups=train[GROUP]))
-    model = build_xgboost_pipeline(random_state=splitter.random_state)
+    name, model, filename = model_specs(splitter.random_state, model_name)[0]
     print(
         f"Cleaned data: {provenance['cleaned_rows']} | Train: {len(X)} | "
         f"Held-out: {provenance['test_rows']} | Training exclusions: "
@@ -121,14 +127,19 @@ def train_real_cv(root, config):
     fold_sizes = [len(validation) for _, validation in folds]
     print(f"Validation rows by fold: {fold_sizes}")
     metrics = {}
-    for name, estimator in (("Median baseline", DummyRegressor(strategy="median")), ("XGBoost", model)):
+    for label, estimator in (("Median baseline", DummyRegressor(strategy="median")), (name, model)):
         scores = evaluate(estimator, X, y, folds)
         average, std = mean(scores), pstdev(scores)
-        metrics[name] = {"folds": scores, "mean": average, "population_std": std}
-        print(f"{name}: folds {scores}, mean {average:,.2f}, population std {std:,.2f}")
+        metrics[label] = {"folds": scores, "mean": average, "population_std": std}
+        print(f"{label}: folds {scores}, mean {average:,.2f}, population std {std:,.2f}")
 
     model.fit(X, y)
     params = model.named_steps["regressor"].get_params()
+    param_names = {
+        "xgboost": ("objective", "tree_method", "n_estimators", "n_jobs", "random_state"),
+        "linear_regression": ("fit_intercept",),
+        "decision_tree": ("criterion", "max_depth", "min_samples_leaf", "random_state"),
+    }
     metadata = {
         "run_type": "real_training_only",
         "final_test_evaluated": False,
@@ -143,10 +154,7 @@ def train_real_cv(root, config):
             "random_state": splitter.random_state,
             "validation_rows_by_fold": fold_sizes,
         },
-        "parameters": {
-            key: params[key]
-            for key in ("objective", "tree_method", "n_estimators", "n_jobs", "random_state")
-        },
+        "parameters": {key: params[key] for key in param_names[filename]},
         "validation_mae_ils": metrics,
         "versions": {
             package: version(package)
@@ -160,12 +168,12 @@ def train_real_cv(root, config):
     }])
     expected = float(model.predict(example)[0])
     with TemporaryDirectory(dir=model_dir) as staging:
-        artifact = Path(staging) / "real_training_only_xgboost.joblib"
+        artifact = Path(staging) / f"real_training_only_{filename}.joblib"
         sidecar = artifact.with_suffix(".json")
         joblib.dump(model, artifact)
         prediction = float(joblib.load(artifact).predict(example)[0])
         if not isfinite(prediction) or prediction != expected:
-            raise ValueError("Reloaded XGBoost did not reproduce the finite example prediction.")
+            raise ValueError(f"Reloaded {name} did not reproduce the finite example prediction.")
         sidecar.write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         artifact.replace(model_dir / artifact.name)
         sidecar.replace(model_dir / sidecar.name)
@@ -210,18 +218,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--smoke-test", action="store_true", help="Use the fictional sample")
-    modes.add_argument("--real-data", action="store_true", help="Train XGBoost with grouped CV only")
+    modes.add_argument("--real-data", action="store_true", help="Train on the frozen training partition")
     parser.add_argument(
-        "--model", choices=("all", "random_forest", "svr", "xgboost"),
+        "--model", choices=("all", "random_forest", "svr", "xgboost", "linear_regression", "decision_tree"),
         help="Select a model; an explicit --model alone runs the smoke test",
     )
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[2]
     config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
     if args.real_data:
-        if args.model not in (None, "xgboost"):
-            parser.error("--real-data compares XGBoost with the training-median baseline")
-        train_real_cv(root, config)
+        if args.model not in (None, "xgboost", "linear_regression", "decision_tree"):
+            parser.error("--real-data supports xgboost, linear_regression, or decision_tree")
+        train_real_cv(root, config, args.model or "xgboost")
     elif args.smoke_test or args.model is not None:
         smoke_test(root, config, args.model or "all")
     else:
