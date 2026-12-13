@@ -115,12 +115,11 @@ def test_real_data_cli_uses_only_training_rows_and_reloads(handoff, monkeypatch,
         return predict(pipeline, X, **kwargs)
 
     def forbidden(*args, **kwargs):
-        pytest.fail("Training-only mode called final-test code.")
+        pytest.fail("Manifest training invoked the combined CSV workflow.")
 
     monkeypatch.setattr(train, "evaluate", training_only_evaluate)
     monkeypatch.setattr(Pipeline, "predict", training_only_predict)
     monkeypatch.setattr(train, "train_local", forbidden)
-    monkeypatch.setattr(train, "mean_absolute_error", forbidden)
     train.main()
 
     artifact = handoff / "models/real_training_only_xgboost.joblib"

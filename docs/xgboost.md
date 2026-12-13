@@ -83,10 +83,12 @@ hashes, exclusion counts, grouping and fold settings, validation metrics,
 parameters and package versions. Both artifacts are Git-ignored. The example
 below returned 111,513.25 ILS before and after reload.
 
-The initial training-only run did not evaluate the final test. The later
-tuning and original-holdout evaluation are documented below. The legacy
-`src.training.train --final-test` entry point still uses the separate upstream
-combined CSV contract; it is not the command used for this XGBoost evaluation.
+The initial manifest XGBoost run was training-only. The later tuning and
+original-holdout evaluation are documented below. Shared training and tuning
+remain separate from final scoring (PAL-18). Running src.training.train without
+arguments trains the median baseline, Random Forest and SVR on the combined
+CSV. Use the manifest command above for real XGBoost training and the separate
+src.training.tune_xgboost --final-test command below for its frozen-model scoring.
 
 ## PAL-24 inference
 

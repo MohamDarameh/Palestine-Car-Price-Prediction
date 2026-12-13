@@ -1,18 +1,18 @@
 # Final model evaluation
 
-The tuned SVR achieved the lowest mean absolute error (MAE) on the final test set. Its predictions differed from advertised asking prices by ₪11,947.68 on average.
+Tuned SVR had the lowest MAE among the three models below. Its predictions differed from asking prices by 12,020.06 ILS on average across the original holdout.
 
-| Model | Grouped CV MAE (ILS) | Final test MAE (ILS) |
-| --- | ---: | ---: |
-| Training-median baseline | 31,862.48 | 35,635.26 |
-| Tuned Random Forest | 11,734.15 | 13,601.89 |
-| Tuned SVR | 10,286.46 | 11,947.68 |
+| Model | Grouped CV MAE (ILS) | Original test MAE (ILS) | Reviewed test MAE (ILS) |
+| --- | ---: | ---: | ---: |
+| Training-median baseline | 31,862.48 | 35,646.02 | 35,635.26 |
+| Tuned Random Forest | 11,734.15 | 13,674.02 | 13,601.89 |
+| Tuned SVR | 10,286.46 | 12,020.06 | 11,947.68 |
 
 ## Evaluation method
 
 All three models used the same five shuffled vehicle-group folds (seed 42) over 4,080 training listings. Repeat listings in a vehicle group stayed together. The CV column is the unweighted mean of the five validation MAEs. For the tuned models, these are the folds used to select hyperparameters.
 
-The final test column scores the saved models on the same 1,747 listings from held-out vehicle groups. After reviewing test errors, the team excluded one installment advertisement because its full cash asking price could not be verified. The exclusion applied only to test scoring. The training folds and fitted models were unchanged.
+The primary evaluation uses all 1,748 original holdout listings. The reviewed column is a sensitivity check on 1,747 listings. After reviewing test errors, the team excluded one installment advertisement because its full cash asking price could not be verified. The exclusion applied only to test scoring. The training folds and fitted models were unchanged.
 
 ## Grouped validation results (PAL-16)
 
