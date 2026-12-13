@@ -6,17 +6,29 @@ A three-student Machine Learning project at An-Najah National University (106723
 
 The shared training pipeline compares a median baseline, Random Forest and SVR on the private team split. See [the evaluation report](reports/final-model-evaluation.md) for fold scores, selected settings and test results.
 
+PAL-15 trains XGBoost on the frozen PAL-9 training partition using the shared
+preprocessing and evaluation workflow. Its grouped validation results and
+artifact paths are in the [XGBoost guide](docs/xgboost.md).
+
 1. Establish how accurately a training-set median predicts prices on held-out real listings. Use mean absolute error (MAE) to express the average error in shekels.
 2. Compare five regressors on the same splits and evaluate whether training-data augmentation improves on the real-only results.
 3. Deliver a Streamlit interface for exploring data, comparing results and estimating the asking price of one vehicle.
 
 ## Train on the local 70/30 data
 
-To reproduce the reported test scores, use the private `data/reference/listing_review_flags.csv` alongside the same split. Without the review file, the scorer includes the installment listing excluded from the report.
+```powershell
+.\.venv\Scripts\python.exe -m src.training.train --real-data --model xgboost
+```
 
-With the team file at `data/processed/palestine_cars_70_30.csv`, run `.\.venv\Scripts\python.exe -m src.training.train`. The command uses the supplied split, checks vehicle-group separation, and evaluates all three estimators on the same five grouped folds within training. It then refits each estimator on the training partition, prints overall and per-source test MAE in ILS, and saves the fitted estimators under `models/real_*.joblib`.
+This command compares XGBoost with the training median in five grouped training
+folds, then fits the saved XGBoost pipeline on the training partition. The
+held-out partition is checked for split integrity only.
 
-Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command scores the selected models on the supplied test partition and saves them under `models/tuned_*.joblib`.
+Training and tuning use only training rows for fitting and validation. The loader checks vehicle groups across the split and returns (X, y, folds). Both commands ignore review flags. After model selection, score saved pipelines separately using PAL-18. Report the original 1,748 listings as primary and the reviewed 1,747 as a sensitivity check. If review flags are unavailable, report only the original score.
+
+With the team file at `data/processed/palestine_cars_70_30.csv`, run `.\.venv\Scripts\python.exe -m src.training.train`. The command uses the supplied split, checks vehicle-group separation, and evaluates all three estimators on the same five grouped folds within training. It then refits each estimator on the training partition and saves the fitted estimators under `models/real_*.joblib`.
+
+Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command refits the selected models on all training rows and saves them under `models/tuned_*.joblib`.
 
 ## Reproduce the reported test results
 
@@ -38,7 +50,7 @@ After local setup, run this command from the repository root in PowerShell.
 .\.venv\Scripts\python.exe -m src.training.train --smoke-test
 ```
 
-The smoke test compares the three estimators on ten fictional listings. It saves the fitted Random Forest and SVR pipelines to `models/smoke_test_random_forest.joblib` and `models/smoke_test_svr.joblib`, reloads them and predicts an asking price from one raw listing.
+The smoke test compares the baseline, Random Forest, SVR and XGBoost on ten fictional listings. It saves the fitted pipelines under `models/smoke_test_*.joblib`, reloads them and predicts an asking price from one raw listing. The XGBoost smoke run also records its example-only metadata in `models/smoke_test_xgboost.json`.
 
 SVR uses an RBF kernel with fixed starting settings (`C=1.0`, `epsilon=0.1`, `gamma="scale"`). The shared preprocessing standardizes model year and encodes categories. SVR also standardizes training prices using `TransformedTargetRegressor`, which automatically converts predictions back to ILS. All learned transformations are fitted within each training fold.
 
