@@ -1,19 +1,21 @@
 # Vehicle features
 
-| Input | Meaning | Preparation |
-|---|---|---|
-| `make` | Manufacturer | Use the standardized manufacturer name. |
-| `model` | Vehicle model | Canonicalize confirmed aliases within each manufacturer before categorical encoding. |
-| `model_year` | Year of manufacture | Use the year as an integer. |
-| `fuel_type` | Fuel or powertrain category | Use the standardized category. |
+The model uses four values a person can enter when asking for an estimate.
 
-The target is `asking_price_ils`, the advertised asking price in Israeli shekels.
-Use `dataset_source`, `source_row`, `vehicle_group`, and `split` for provenance and evaluation.
-The shared pipeline should apply the same feature rules during training and prediction.
+| Input | How we use it |
+| --- | --- |
+| `make` | Use the standard manufacturer name. |
+| `model` | Use the standard model name for that manufacturer. |
+| `model_year` | Use the year of manufacture as a number. |
+| `fuel_type` | Use the agreed fuel category, such as petrol or hybrid. |
 
-| Manufacturer | Confirmed alias | Canonical label |
-|---|---|---|
-| Hyundai | `santafe` | `Santa Fe` |
-| Toyota | `landcruiser` | `Land Cruiser` |
+The target is `asking_price_ils`, the advertised asking price in Israeli shekels. Listing keys, vehicle groups and split labels are used to track and evaluate the data.
 
-Keep other variants unchanged unless the team has verified they refer to the same model.
+The shared pipeline applies the same name rules in training and prediction. These are the aliases in the pipeline.
+
+| Make | Alias | Standard name |
+| --- | --- | --- |
+| Hyundai | `santafe` | Santa Fe |
+| Hyundai | `h1` | H-1 |
+| Toyota | `landcruiser` | Land Cruiser |
+| MG | `mg3` | MG 3 |
