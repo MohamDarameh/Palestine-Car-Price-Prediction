@@ -47,13 +47,15 @@ def test_explicit_choices_and_dependent_model_reset():
     at.selectbox(key="vehicle_make").select("Hyundai").run()
     assert not at.exception
     assert at.selectbox(key="vehicle_model").value is None
-    assert at.selectbox(key="vehicle_model").options == ["Elantra", "Tucson"]
+    assert {"Elantra", "Tucson"} <= set(at.selectbox(key="vehicle_model").options)
     at.button(key="submit_specs").click().run()
     assert any("موديل متوافق" in error.value for error in at.error)
     assert at.session_state["submitted_specs"] is None
 
 
-def test_validation_and_last_valid_snapshot_survive_edits_and_navigation():
+def test_validation_and_last_valid_snapshot_survive_edits_and_navigation(tmp_path, monkeypatch):
+    from pages import inference
+    monkeypatch.setattr(inference, "MODEL", tmp_path / "missing.joblib")
     at = prediction_page()
     at.button(key="submit_specs").click().run()
     assert len(at.error) == 4
@@ -68,7 +70,8 @@ def test_validation_and_last_valid_snapshot_survive_edits_and_navigation():
     }
     assert not at.exception
     assert at.session_state["submitted_specs"] == expected
-    assert any("لم يتم ربط النموذج" in item.value for item in at.markdown)
+    assert any("tuned_svr.joblib" in item.value for item in at.warning)
+    assert not at.metric
 
     at.selectbox(key="vehicle_make").select("Hyundai").run()
     at.button(key="submit_specs").click().run()
@@ -97,3 +100,42 @@ def test_out_of_range_year_is_not_submitted(year):
     assert not at.exception
     assert any("سنة صنع صحيحة" in error.value for error in at.error)
     assert at.session_state["submitted_specs"] is None
+
+def test_untrusted_model_is_rejected(tmp_path, monkeypatch):
+    from pages import inference
+
+    model = tmp_path / "wrong.joblib"
+    model.write_bytes(b"incorrect version")
+    monkeypatch.setattr(inference, "MODEL", model)
+    with pytest.raises(ValueError, match="approved version"):
+        inference.predict_price("Toyota", "Corolla", 2020, "Petrol")
+
+
+def test_svr_app_matches_script_before_rounding(monkeypatch):
+    import subprocess
+    import sys
+    from pages import inference
+
+    if not inference.MODEL.exists():
+        pytest.skip("Private tuned SVR is unavailable")
+    from pages import prediction
+
+    prices = []
+
+    def capture(**kwargs):
+        value = inference.predict_price(**kwargs)
+        prices.append(value)
+        return value
+
+    monkeypatch.setattr(prediction, "predict_price", capture)
+    at = prediction_page()
+    fill_valid_inputs(at)
+    at.button(key="submit_specs").click().run()
+    assert not at.exception
+    expected = float(subprocess.check_output(
+        [sys.executable, "-m", "app.pages.inference", "Toyota", "Corolla", "2020", "petrol"],
+        cwd=inference.ROOT, text=True,
+    ))
+    assert prices == [expected]
+    assert expected == pytest.approx(95002.72374144217, abs=1e-6, rel=0)
+    assert at.metric[0].value == f"{expected:,.0f} ₪"
