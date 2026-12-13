@@ -35,9 +35,9 @@ ALIASES = {
     "published_month": ("published_month", "publication_month", "listing_month"),
     "currency": ("price_currency", "currency", "currency_code", "العملة", "عملة السعر"),
     "mileage_unit": ("mileage_unit", "odometer_unit", "وحدة المسافة", "وحدة العداد"),
-    "course_split": ("course_split",),
+    "course_split": ("course_split", "split"),
     "car_id": ("car_id",),
-    "vehicle_group_id": ("vehicle_group_id",),
+    "vehicle_group_id": ("vehicle_group_id", "vehicle_group"),
     "price_status": ("price_status", "asking_price_status", "price_correction_status", "price_quality", "price_basis", "price_method", "price_validation_status", "حالة السعر", "مصدر السعر"),
     "price_inferred": ("price_is_inferred", "is_price_inferred", "price_inferred", "price_was_corrected", "price_corrected", "is_price_corrected", "price_correction_flag", "تصحيح السعر"),
     "data_origin": ("data_origin",),
@@ -406,6 +406,15 @@ def run(args):
     _, old_map, old_raw = load_table(args.old.read_bytes(), {})
     if set(CORE) - set(old_map):
         raise ValueError("The earlier dataset is missing required fields.")
+    if args.prepare_model:
+        if "course_split" not in old_map:
+            raise ValueError("Earlier listings need course_split or split.")
+        field = old_map["course_split"]
+        for index, row in enumerate(old_raw, start=2):
+            label = (row.get(field) or "").strip().casefold()
+            if label not in {"train", "test"}:
+                raise ValueError(f"Invalid previous split on row {index}.")
+            row[field] = label
     brand_keys = {key(r[old_map["make"]]): clean_text(r[old_map["make"]]) for r in old_raw}
     model_keys = {(key(r[old_map["make"]]), key(r[old_map["model"]])): clean_text(r[old_map["model"]]) for r in old_raw}
     old, old_review, old_changes, old_synthetic = normalize_table(old_raw, old_map, "previous_local", brand_keys, model_keys)
