@@ -194,3 +194,22 @@ def test_final_scoring_rejects_changed_artifact_before_loading(handoff):
     }))
     with pytest.raises(ValueError, match="unchanged"):
         tune_xgboost.score_final(handoff, {})
+
+
+def test_pal17_search_uses_only_grouped_training_rows(handoff):
+    from src.training.tune_linear_tree import search
+
+    copyfile(Path(__file__).resolve().parents[1] / "config.yaml", handoff / "config.yaml")
+    results = dict(search(handoff))
+    assert {name: len(rows) for name, rows in results.items()} == {
+        "linear_regression": 2, "decision_tree": 12,
+    }
+    for rows in results.values():
+        assert [row[0] for row in rows] == sorted(row[0] for row in rows)
+        assert all(len(scores) == 5 and isfinite(mae) for mae, _, scores in rows)
+
+    # Changing only held-out prices must not change any fold score or ranking.
+    cars = pd.read_csv(handoff / DATA_PATH)
+    cars.loc[cars.source_row.isin([10, 11]), TARGET] = 9999999
+    cars.to_csv(handoff / DATA_PATH, index=False)
+    assert dict(search(handoff)) == results
