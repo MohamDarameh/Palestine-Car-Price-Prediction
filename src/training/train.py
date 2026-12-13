@@ -13,7 +13,6 @@ import pandas as pd
 import yaml
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import GroupKFold, KFold
 
 from src.data.data_loader import GROUP, load_manifest_training
@@ -179,50 +178,31 @@ def load_local_split(root, config):
     if cars["vehicle_group"].isna().any() or set(cars["split"]) != {"train", "test"}:
         raise ValueError("Each row needs a vehicle group and a train/test assignment.")
     train = cars.loc[cars["split"] == "train"]
-    test = cars.loc[cars["split"] == "test"]
-    if set(train["vehicle_group"]) & set(test["vehicle_group"]):
+    test_groups = cars.loc[cars["split"] == "test", "vehicle_group"]
+    if set(train["vehicle_group"]) & set(test_groups):
         raise ValueError("A vehicle group occurs on both sides of the holdout.")
-
-    review_path = root / "data/reference/listing_review_flags.csv"
-    if review_path.exists():
-        reviews = pd.read_csv(review_path)
-        excluded = reviews.loc[reviews["status"].eq("excluded_from_final_evaluation")]
-        keys = ["dataset_source", "source_row"]
-        excluded_keys = pd.MultiIndex.from_frame(excluded[keys])
-        test_keys = pd.MultiIndex.from_frame(test[keys])
-        if not excluded_keys.is_unique or not excluded_keys.isin(test_keys).all():
-            raise ValueError("Each evaluation exclusion must identify a unique test listing.")
-        remove = test_keys.isin(excluded_keys)
-        if remove.sum() != len(excluded_keys):
-            raise ValueError("An evaluation exclusion matched multiple test rows.")
-        test = test.loc[~remove]
 
     features = config["data"]["features"]
     target = config["data"]["target"]
     X, y = train[features], train[target]
     folds = list(grouped_splitter(config).split(X, y, groups=train[GROUP]))
-    return X, y, test, folds
+    return X, y, folds
 
 
-def train_local(root, config, model_name="all"):
-    X, y, test, folds = load_local_split(root, config)
-    features = config["data"]["features"]
-    target = config["data"]["target"]
+def train_local(root, config):
+    X, y, folds = load_local_split(root, config)
     seed = config["training"]["random_state"]
     estimators = [
         ("Median baseline", DummyRegressor(strategy="median"), "median_baseline"),
-    ] + model_specs(seed, model_name)
-    print(f"Train: {len(X)} rows | Test: {len(test)} rows | MAE in ILS")
+        ("Random Forest", build_pipeline(RandomForestRegressor(random_state=seed)), "random_forest"),
+        ("SVR", build_svr_pipeline(), "svr"),
+    ]
+    print(f"Train: {len(X)} rows | MAE in ILS")
     (root / "models").mkdir(exist_ok=True)
     for name, estimator, filename in estimators:
         scores = evaluate(estimator, X, y, folds)
         estimator.fit(X, y)
-        predictions = estimator.predict(test[features])
-        holdout_mae = mean_absolute_error(test[target], predictions)
-        print(f"{name}: grouped CV {mean(scores):,.2f} | test {holdout_mae:,.2f}")
-        for source, indices in test.groupby("dataset_source").indices.items():
-            error = mean_absolute_error(test[target].iloc[indices], predictions[indices])
-            print(f"  {source} ({len(indices)} rows): {error:,.2f}")
+        print(f"{name}: grouped CV {mean(scores):,.2f}")
         joblib.dump(estimator, root / "models" / f"real_{filename}.joblib")
 
 
@@ -231,7 +211,6 @@ def main():
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--smoke-test", action="store_true", help="Use the fictional sample")
     modes.add_argument("--real-data", action="store_true", help="Train XGBoost with grouped CV only")
-    modes.add_argument("--final-test", action="store_true", help="Run the separate legacy final-test workflow")
     parser.add_argument(
         "--model", choices=("all", "random_forest", "svr", "xgboost"),
         help="Select a model; an explicit --model alone runs the smoke test",
@@ -243,10 +222,10 @@ def main():
         if args.model not in (None, "xgboost"):
             parser.error("--real-data compares XGBoost with the training-median baseline")
         train_real_cv(root, config)
-    elif args.final_test:
-        train_local(root, config, args.model or "all")
-    else:
+    elif args.smoke_test or args.model is not None:
         smoke_test(root, config, args.model or "all")
+    else:
+        train_local(root, config)
 
 
 if __name__ == "__main__":

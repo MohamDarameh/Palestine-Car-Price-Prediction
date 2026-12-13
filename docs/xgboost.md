@@ -83,9 +83,9 @@ hashes, exclusion counts, grouping and fold settings, validation metrics,
 parameters and package versions. Both artifacts are Git-ignored. The example
 below returned 111,513.25 ILS before and after reload.
 
-The final test was not evaluated. A later final evaluation requires the
-team's approved final-scoring procedure for this handoff. The legacy
-`--final-test` entry point uses the separate upstream combined CSV contract.
+Final scoring is separate (PAL-18). Running the module without arguments
+trains the median baseline, Random Forest and SVR on the combined CSV.
+Use the manifest command above for real XGBoost training.
 
 ## PAL-24 inference
 

@@ -101,8 +101,9 @@ def test_shared_grouped_folds_are_repeatable_and_keep_vehicles_together(tmp_path
         },
         "training": {"random_state": 42, "cv_folds": 5},
     }
-    X, y, test, folds = load_local_split(tmp_path, config)
-    _, _, _, repeated = load_local_split(tmp_path, config)
+    X, y, folds = load_local_split(tmp_path, config)
+    _, _, repeated = load_local_split(tmp_path, config)
+    test = cars.loc[cars["split"].eq("test")]
     groups = cars.loc[cars["split"].eq("train"), "vehicle_group"].reset_index(drop=True)
     assert len(X) == len(y) == 20 and len(test) == 4 and len(folds) == 5
     validation_rows = []

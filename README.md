@@ -22,13 +22,13 @@ artifact paths are in the [XGBoost guide](docs/xgboost.md).
 
 This command compares XGBoost with the training median in five grouped training
 folds, then fits the saved XGBoost pipeline on the training partition. The
-held-out partition is checked for split integrity only. Running the module
-without arguments starts the example-data smoke test.
+held-out partition is checked for split integrity only.
 
-The separate legacy `--final-test` workflow and `src.training.tune` use the
-upstream `data/processed/palestine_cars_70_30.csv` contract and score the held-out
-rows. Reproducing the existing team report also requires the private
-`data/reference/listing_review_flags.csv` used for that report.
+Training and tuning use only training rows for fitting and validation. The loader checks vehicle groups across the split and returns (X, y, folds). Both commands ignore review flags. After model selection, score saved pipelines separately using PAL-18. Report the original 1,748 listings as primary and the reviewed 1,747 as a sensitivity check. If review flags are unavailable, report only the original score.
+
+With the team file at `data/processed/palestine_cars_70_30.csv`, run `.\.venv\Scripts\python.exe -m src.training.train`. The command uses the supplied split, checks vehicle-group separation, and evaluates all three estimators on the same five grouped folds within training. It then refits each estimator on the training partition and saves the fitted estimators under `models/real_*.joblib`.
+
+Run `.\.venv\Scripts\python.exe -m src.training.tune` to select Random Forest and SVR settings by mean validation MAE on those same folds. The command refits the selected models on all training rows and saves them under `models/tuned_*.joblib`.
 
 ## Run the training smoke test
 
