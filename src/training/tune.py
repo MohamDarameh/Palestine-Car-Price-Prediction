@@ -1,11 +1,10 @@
-"""Tune local models on the shared training folds and score the selected fits."""
+"""Tune local models on the shared training folds and save the selected fits."""
 
 from pathlib import Path
 
 import joblib
 import yaml
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error
 from sklearn.model_selection import GridSearchCV
 
 from src.data.preprocessing import build_pipeline
@@ -16,7 +15,7 @@ from src.training.train import load_local_split
 def main():
     root = Path(__file__).resolve().parents[2]
     config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
-    X, y, test, folds = load_local_split(root, config)
+    X, y, folds = load_local_split(root, config)
     forest = RandomForestRegressor(random_state=config["training"]["random_state"])
     searches = [
         ("random_forest", build_pipeline(forest), {
@@ -42,9 +41,6 @@ def main():
         old_cv = -search.cv_results_["mean_test_score"][original]
         print(f"{name} {search.best_params_}")
         print(f"Grouped CV MAE (ILS): {old_cv:,.2f} -> {-search.best_score_:,.2f}")
-        predictions = search.predict(test[config["data"]["features"]])
-        mae = mean_absolute_error(test[config["data"]["target"]], predictions)
-        print(f"Test MAE (ILS): {mae:,.2f}")
         joblib.dump(search.best_estimator_, model_dir / f"tuned_{name}.joblib")
 
 
