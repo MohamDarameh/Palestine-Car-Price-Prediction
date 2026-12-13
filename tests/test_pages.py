@@ -32,6 +32,8 @@ def submit_valid_specs(at):
 
 
 def test_shared_paths_work_from_another_working_directory(tmp_path, monkeypatch):
+    from pages import data_exploration
+    monkeypatch.setattr(data_exploration, "project_path", lambda *parts: tmp_path / "missing_split.csv")
     monkeypatch.chdir(tmp_path)
     assert paths.project_path("config.yaml") == REPO_ROOT / "config.yaml"
     assert paths.project_path("data", "processed") == REPO_ROOT / "data/processed"
