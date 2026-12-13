@@ -1,31 +1,29 @@
-# Final model evaluation
+# Interim model comparison (PAL-20)
 
-## Model comparison (PAL-20)
-
-Tuned SVR had the lowest grouped validation mean absolute error (MAE) among the four models reported so far. It also had the lowest MAE among the three models evaluated on both test cohorts. It scored 12,020.06 ILS on the original 1,748 listings and 11,947.68 ILS on the 1,747 listings retained after test-error review.
+Tuned SVR had the lowest mean absolute error (MAE) among the models evaluated so far. On the original holdout, its MAE was 12,020.06 ILS, which was 1,653.96 ILS lower than tuned Random Forest. The final ranking awaits holdout scores for XGBoost, Linear Regression and Decision Tree.
 
 | Model | Grouped CV MAE (ILS) | Original test MAE (ILS), n=1,748 | Test MAE after review (ILS), n=1,747 |
 | --- | ---: | ---: | ---: |
 | Training-median baseline | 31,862.48 | 35,646.02 | 35,635.26 |
 | Tuned Random Forest | 11,734.15 | 13,674.02 | 13,601.89 |
 | Tuned SVR | 10,286.46 | 12,020.06 | 11,947.68 |
-| XGBoost (fixed parameters) | 11,572.79 | Not evaluated | Not evaluated |
+| XGBoost (fixed parameters) | 11,572.79 | Pending | Pending |
 | Linear Regression (Deaa) | Pending | Pending | Pending |
 | Decision Tree (Deaa) | Pending | Pending | Pending |
 
-[Mohammad's PAL-15 results](https://github.com/Yahya-Zyoud/Palestine-Car-Price-Prediction/blob/61aeb9933c63f3d1b11b814d52cf24cb4c4d5d50/docs/xgboost.md) cover grouped validation only. XGBoost used fixed parameters throughout, while Random Forest and SVR used these folds for tuning.
+[XGBoost validation results](../docs/xgboost.md) use fixed parameters. Random Forest and SVR used the same folds for tuning, so their validation scores may be optimistic.
 
 ## Evaluation method
 
 All four models with validation scores used the same five shuffled vehicle-group folds (seed 42) over 4,080 training listings. Listings with the same recorded vehicle-group ID stayed together. The CV column is the unweighted mean of the five validation MAEs. For the tuned models, these are the folds used to select hyperparameters.
 
-Both test columns use the saved models fitted on all 4,080 training listings, and all three tested models use the same listings within each column. After reviewing test errors, the team excluded one installment advertisement because its full cash asking price could not be verified. The reviewed result is a sensitivity check for that exclusion. The ranking was the same in both test cohorts.
+The primary evaluation uses all 1,748 original holdout listings. The reviewed column is a sensitivity check on 1,747 listings. After reviewing test errors, the team excluded one installment advertisement because its full cash asking price could not be verified. The exclusion applied only to test scoring. The training folds and fitted models were unchanged.
 
 Run `python -m src.evaluation.score_holdout` from the repository root to reproduce the two test columns from the saved models. The [README](../README.md#reproduce-the-reported-test-results) lists the required files.
 
-## Grouped validation results (PAL-16 and PAL-15)
+## Grouped validation results (PAL-16)
 
-Each cell reports validation MAE in ILS. Each fit used the other four folds, including for preprocessing and SVR target scaling.
+The four model columns report validation MAE in ILS. Each fit used the other four folds, including for preprocessing and SVR target scaling.
 
 | Fold | Validation listings | Median baseline | Tuned Random Forest | Tuned SVR | XGBoost (fixed parameters) |
 | --- | ---: | ---: | ---: | ---: | ---: |
