@@ -140,3 +140,5 @@ working links to all navigation targets. Place the approved private file at `mod
 Student 1 leads data engineering, Linear Regression and Decision Tree. Student 2 leads the shared ML pipeline, Random Forest, SVR and model comparison. Student 3 leads XGBoost and the main Streamlit interface and results views. Each student evaluates and saves their own models using the shared methodology.
 
 Raw and processed listings, restricted documents and fitted models stay outside Git. Confirm source permissions before sharing data, model artifacts or listing-level results. See the [team workflow and local handoff guide](docs/team-workflow.md).
+
+See [extended holdout metrics](docs/extended-evaluation.md) for the [comparison table](reports/extended-evaluation.md) and [CSV](reports/extended-evaluation.csv).
