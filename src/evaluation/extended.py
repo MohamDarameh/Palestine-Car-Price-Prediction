@@ -77,7 +77,7 @@ def load_checked(path, handoff, features, target):
     return model
 
 
-def compare(root):
+def compare(root, *, primary_predictions=None):
     config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))["data"]
     features, target = config["features"], config["target"]
     test = load_original_test(root)
@@ -97,6 +97,8 @@ def compare(root):
             continue
         model = load_checked(path, handoff, features, target)
         predictions = pd.Series(model.predict(test[features]), index=test.index)
+        if primary_predictions is not None:
+            primary_predictions[name] = predictions
         for i, (label, frame) in enumerate([("Primary", test), ("Sensitivity", reviewed)]):
             row = dict(model=name, cohort=label, status="Missing review flags")
             if frame is not None:
