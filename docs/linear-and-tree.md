@@ -94,3 +94,15 @@ Choose a new local output folder. The command evaluates the same 1,748 listings 
 | Selected Decision Tree | 14,769.69 | 28,550.90 | 0.7093 |
 
 The selected tree has the lowest MAE. Linear Regression has a slightly lower RMSE, which gives more weight to large misses. In the highest price group, the selected tree averaged about 38,700 ILS in absolute error, compared with about 11,000 ILS in the lowest group. The chart shows group medians to keep individual listing prices private.
+
+## Price review follow-up
+
+We reran Linear Regression and both Decision Trees after the [PAL-5 price review](https://github.com/Yahya-Zyoud/Palestine-Car-Price-Prediction/pull/25). Each validation fold checked for price outliers using only its fitting rows. The final fits used 4,068 training listings after setting aside 12 severe outliers. Both runs scored all 1,748 listings in the original holdout with the same model settings.
+
+| Model | Grouped CV before | Grouped CV after | Original test before | Original test after |
+| --- | ---: | ---: | ---: | ---: |
+| Linear Regression | 13,557.13 | 13,460.48 | 16,738.01 | 16,290.41 |
+| Original depth-12 tree | 14,260.36 | 14,260.72 | 15,807.02 | 15,796.01 |
+| Selected tree | 13,279.26 | 13,091.50 | 14,769.69 | 14,480.27 |
+
+All scores are MAE in ILS. The review reduced test MAE by about 448 ILS for Linear Regression and 289 ILS for the selected tree. The depth-12 tree changed little. Run the PAL-5 review with `--compare-models` to reproduce the comparison using the approved private inputs. The results JSON also includes the smaller reviewed-test cohorts.
