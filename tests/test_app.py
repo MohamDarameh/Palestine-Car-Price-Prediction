@@ -34,7 +34,8 @@ def test_navigation_shows_only_selected_page():
         at.radio(key="page_navigation").set_value(page).run()
         assert not at.exception
         assert [title.value for title in at.title] == [heading]
-        assert len(at.selectbox) == (3 if page == "توقّع السعر" else 0)
+        expected = {"توقّع السعر": 3, "استكشاف البيانات": 1}
+        assert len(at.selectbox) == expected.get(page, 0)
 
 
 def test_explicit_choices_and_dependent_model_reset():

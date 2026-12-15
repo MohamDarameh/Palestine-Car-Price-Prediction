@@ -112,8 +112,23 @@ def test_exploration_uses_training_only(tmp_path, monkeypatch):
 
     at = navigate(app(), "استكشاف البيانات")
     assert [metric.value for metric in at.metric] == ["20", "50,000", "50,000"]
-    assert len(at.get("vega_lite_chart")) == 3
+    assert len(at.get("vega_lite_chart")) == 4
     assert not at.info
+
+
+def test_exploration_demo_uses_only_fictional_examples(tmp_path, monkeypatch):
+    from shutil import copyfile
+
+    monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
+    examples = tmp_path / "examples"
+    examples.mkdir()
+    copyfile(REPO_ROOT / "examples/smoke_test_cars.csv", examples / "smoke_test_cars.csv")
+    at = navigate(app(), "استكشاف البيانات")
+    at.selectbox(key="eda_dataset").set_value("بيانات تجريبية").run(timeout=12)
+    assert not at.exception
+    assert at.metric[0].value == "10"
+    assert any("سجلات خيالية" in caption.value for caption in at.caption)
+    assert len(at.get("vega_lite_chart")) == 4
 
 
 def test_results_match_interim_report_without_private_files(tmp_path, monkeypatch):

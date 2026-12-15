@@ -72,3 +72,7 @@ For a 2020 Toyota Corolla with petrol fuel, the reference output before rounding
 `95002.72374144217` ILS. The Arabic UI displays `95,003 ₪`. The test compares the UI call
 with the CLI before rounding and checks the displayed price. It skips when the private
 artifact is absent.
+
+### Data exploration
+
+Select the team split CSV or the ten fictional examples on the data page. The team option shows training summaries only. The sample lets the page run before the team CSV is installed. The SVR importance chart uses the published PAL-21 results for the team data.
