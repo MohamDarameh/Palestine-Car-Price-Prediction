@@ -33,8 +33,7 @@ def inputs():
             or not np.isclose(scores.loc[SVR, "mae_ils"], mae)
             or not np.isclose(groups.query("dimension == 'overall'").mae_ils.item(), mae)):
         raise ValueError("Inconsistent primary evaluation")
-    scores = scores.loc[[m for m in CV if m != "Tuned Decision Tree"]].copy()
-    scores.loc["Tuned Decision Tree", ["mae_ils", "rmse_ils"]] = [14769.69, 28550.90]
+    scores = scores.loc[list(CV)].copy()
     scores["cv"] = pd.Series(CV)
     return actual.to_numpy(), predicted.to_numpy(), groups, scores.sort_values("mae_ils")
 
@@ -116,20 +115,19 @@ def render(folder, actual, predicted, groups, scores, dpi=300):
         save(ax, name)
 
     labels = [m.replace("Tuned ", "").replace("Training-median baseline", "Median baseline")
-              .replace("Decision Tree", "Decision Tree*") for m in scores.index]
+               for m in scores.index]
     for name, title, keys in [
         ("08-errors", "Holdout error by model", [("MAE","mae_ils"), ("RMSE","rmse_ils")]),
         ("09-validation", "Grouped validation and holdout MAE", [("Five-fold CV","cv"), ("Holdout","mae_ils")])
     ]:
-        ax = panel(title, "Original holdout   /   n = 1,748   /   *Selected tree from published project scores")
+        ax = panel(title, "Original holdout   /   n = 1,748")
         bars(ax, labels, [(label, scores[key]) for label,key in keys], "Error (ILS)")
         save(ax, name)
 
     ax = panel("Predictions within each asking-price tolerance",
-               "Nonzero targets   /   n = 1,748   /   Selected tree rates unavailable")
-    valid = scores.dropna(subset=["within_10_percent"])
-    bars(ax, [label for label in labels if "*" not in label],
-         [(f"±{p}%", valid[f"within_{p}_percent"]) for p in (10,20,30)], "Listings (%)", True)
+               "Nonzero targets   /   n = 1,748")
+    bars(ax, labels,
+         [(f"±{p}%", scores[f"within_{p}_percent"]) for p in (10,20,30)], "Listings (%)", True)
     save(ax, "10-tolerance")
 
 

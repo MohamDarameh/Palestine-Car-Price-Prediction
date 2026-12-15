@@ -1,6 +1,6 @@
 # Where the tuned SVR misses used-car asking prices
 
-**Original holdout · 1,748 listings · ILS**  
+**Original holdout · 1,748 listings · ILS**
 The SVR was within 20% on 70.9% of listings. Its median absolute error was 6,774 ILS, but the largest 88 misses contributed 31.6% of total absolute error. Training coverage is the most useful warning signal available before seeing the asking price.
 
 ## Coverage at prediction time
@@ -34,7 +34,7 @@ The SVR overestimated 68.4% of the lowest band and underestimated about 71% of t
 
 ## Model comparison and next steps
 
-Overall MAE was 12,020.06 for SVR, 12,968.66 for XGBoost, 13,674.02 for Random Forest, 16,738.01 for Linear Regression and 35,646.02 for the training median. The tuned Decision Tree artifact was unavailable. Random Forest had slightly lower MAE on unseen pairs (34,145) and XGBoost above 200,000 (50,983). These exploratory differences do not establish a better routing rule.
+Overall MAE was 12,020.06 for SVR, 12,968.66 for XGBoost, 13,674.02 for Random Forest, 16,738.01 for Linear Regression and 35,646.02 for the training median. The reproduced tuned Decision Tree scored 14,769.69 ILS. Random Forest had slightly lower MAE on unseen pairs (34,145) and XGBoost above 200,000 (50,983). These exploratory differences do not establish a better routing rule.
 
 1. Show comparable counts and warn users when a pair is absent. Estimate uncertainty from training folds grouped by make-model and validate on fresh data.
 2. Prioritize collecting underrepresented configurations. Audit the 19 large misses with exact matches privately for inconsistent prices or omitted differences such as trim, mileage and condition. These are hypotheses. The four inputs cannot distinguish such cases.

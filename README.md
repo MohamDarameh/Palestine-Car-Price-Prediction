@@ -184,4 +184,6 @@ Student 1 leads data engineering, Linear Regression and Decision Tree. Student 2
 
 Raw and processed listings, restricted documents and fitted models stay outside Git. Confirm source permissions before sharing data, model artifacts or listing-level results. See the [team workflow and local handoff guide](docs/team-workflow.md).
 
+See [error analysis](reports/error_analysis/report.md), [diagnostics](reports/diagnostics/README.md) and [experimental intervals](docs/conformal.md). The optional interval uses its own fitted SVR. The default estimate remains the approved SVR.
+
 See [extended holdout metrics](docs/extended-evaluation.md) for the [comparison table](reports/extended-evaluation.md) and [CSV](reports/extended-evaluation.csv).

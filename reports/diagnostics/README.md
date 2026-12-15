@@ -21,4 +21,4 @@ The command reads the committed extended metrics and error groups, obtains in-me
 | [09 · Validation](09-validation.png) | Every holdout MAE exceeds grouped CV MAE. SVR increases by 1,734 ILS. Reusing validation folds for tuning can make CV optimistic. |
 | [10 · Tolerances](10-tolerance.png) | SVR covers 44.4%, 70.9% and 83.7% at the three cumulative thresholds. All primary targets are nonzero. |
 
-CV uses the unweighted five-fold means in [PAL-20](../final-model-evaluation.md). For the tuned tree, figures 8 and 9 use the [selected tree before price review](../../docs/linear-and-tree.md) instead of PAL-20's original depth-12 tree. Its artifact is missing, so figure 10 omits it. The other learned models use the extended report's tuned variants where applicable.
+CV uses the unweighted five-fold means in [PAL-20](../final-model-evaluation.md). For the tuned tree, figures 8 through 10 use the [selected tree before price review](../../docs/linear-and-tree.md) instead of PAL-20's original depth-12 tree. The other learned models use the extended report's tuned variants where applicable.

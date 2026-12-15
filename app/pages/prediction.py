@@ -155,6 +155,7 @@ def render_result():
                     st.metric("سعر العرض التجريبي بالشيكل", display_price(point))
                     st.write(f"نطاق سعر العرض من {math.floor(low):,} إلى {math.ceil(high):,} شيكل")
                     st.caption("النطاق لسعر إعلان جديد، وليس فاصل ثقة لمتوسط الأسعار أو تقديراً لسعر البيع النهائي.")
+                    st.caption("الأعداد أدناه لمجموعة التدريب الكاملة. استُخدم جزء منها فقط لتدريب النموذج التجريبي والباقي لمعايرة النطاق.")
                     render_support(vehicle_catalog().support(**st.session_state.submitted_specs))
                 return
             try:

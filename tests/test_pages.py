@@ -131,10 +131,16 @@ def test_exploration_demo_uses_only_fictional_examples(tmp_path, monkeypatch):
     assert len(at.get("vega_lite_chart")) == 4
 
 
-def test_results_match_interim_report_without_private_files(tmp_path, monkeypatch):
+def test_results_match_selected_models_without_private_files(tmp_path, monkeypatch):
     report = (REPO_ROOT / "reports/final-model-evaluation.md").read_text(encoding="utf-8")
     rows = [line.strip("|").split("|") for line in report.splitlines() if line.startswith("|")][2:8]
     expected = [[v.strip().replace("Pending", "بانتظار التقييم") for v in row[1:]] for row in rows]
+    import csv
+
+    with (REPO_ROOT / "reports/extended-evaluation.csv").open() as source:
+        tree = {row["cohort"]: format(float(row["mae_ils"]), ",.2f")
+                for row in csv.DictReader(source) if row["model"] == "Tuned Decision Tree"}
+    expected[-1] = ["13,279.26", tree["Primary"], tree["Sensitivity"]]
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
     at = navigate(app(), "الموديلات والنتائج")
     table = at.table[0].value

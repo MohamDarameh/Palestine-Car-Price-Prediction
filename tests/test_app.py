@@ -147,3 +147,28 @@ def test_svr_app_matches_script_before_rounding(monkeypatch):
     assert expected == pytest.approx(95002.72374144217, abs=1e-6, rel=0)
     assert at.metric[0].value == "95,000 ₪"
     assert any("دعم بيانات التدريب" in item.value for item in at.markdown)
+
+
+def test_interval_toggle_and_missing_artifact(monkeypatch, tmp_path):
+    from src import conformal
+    from pages import inference
+
+    if not all(p.exists() for p in (
+        conformal.META, conformal.MODEL, inference.MODEL,
+        inference.ROOT / "data/processed/palestine_cars_model_cleaned_v2.csv",
+    )):
+        pytest.skip("Private inference files unavailable")
+    at = prediction_page()
+    fill_valid_inputs(at)
+    at.button(key="submit_specs").click().run()
+    assert not at.checkbox[0].value
+    assert at.metric[0].value.startswith("95,000")
+    at.checkbox[0].check().run()
+    assert not at.exception and len(at.metric) == 1
+    assert at.metric[0].value.startswith("88,000")
+    assert any("62,022" in m.value and "114,832" in m.value for m in at.markdown)
+    monkeypatch.setattr(conformal, "META", tmp_path / "missing.json")
+    at.run()
+    assert not at.exception and not at.metric and at.warning
+    at.checkbox[0].uncheck().run()
+    assert not at.exception and at.metric[0].value.startswith("95,000")
