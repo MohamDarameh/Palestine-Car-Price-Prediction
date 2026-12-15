@@ -17,7 +17,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import GroupKFold, KFold
 from sklearn.tree import DecisionTreeRegressor
 
-from src.data.data_loader import GROUP, load_manifest_training
+from src.data.data_loader import DATA_PATH, EXCLUSIONS_PATH, GROUP, SPLIT_PATH, load_holdout_split, load_manifest_training
 from src.data.preprocessing import build_pipeline
 from src.evaluation.evaluate import evaluate
 from src.training.model_factory import build_svr_pipeline, build_xgboost_pipeline
@@ -182,16 +182,13 @@ def train_real_cv(root, config, model_name="xgboost"):
 
 
 def load_local_split(root, config):
-    cars = pd.read_csv(root / "data/processed/palestine_cars_70_30.csv")
-    if cars["vehicle_group"].isna().any() or set(cars["split"]) != {"train", "test"}:
-        raise ValueError("Each row needs a vehicle group and a train/test assignment.")
-    train = cars.loc[cars["split"] == "train"]
-    test_groups = cars.loc[cars["split"] == "test", "vehicle_group"]
-    if set(train["vehicle_group"]) & set(test_groups):
-        raise ValueError("A vehicle group occurs on both sides of the holdout.")
-
     features = config["data"]["features"]
     target = config["data"]["target"]
+    if all((root / path).is_file() for path in (DATA_PATH, SPLIT_PATH, EXCLUSIONS_PATH)):
+        train, _ = load_manifest_training(root, features, target)
+    else:
+        train, _ = load_holdout_split(root)
+
     X, y = train[features], train[target]
     folds = list(grouped_splitter(config).split(X, y, groups=train[GROUP]))
     return X, y, folds

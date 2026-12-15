@@ -213,3 +213,20 @@ def test_pal17_search_uses_only_grouped_training_rows(handoff):
     cars.loc[cars.source_row.isin([10, 11]), TARGET] = 9999999
     cars.to_csv(handoff / DATA_PATH, index=False)
     assert dict(search(handoff)) == results
+
+
+def test_shared_trainer_respects_manifest_order(handoff):
+    from src.training.train import load_local_split
+
+    root = handoff
+    config = {
+        "data": {"features": FEATURES, "target": TARGET},
+        "training": {"random_state": 42, "cv_folds": 5},
+    }
+    features = config["data"]["features"]
+    target = config["data"]["target"]
+    train, _ = load_manifest_training(root, features, target)
+    X, y, folds = load_local_split(root, config)
+    assert X.equals(train[features])
+    assert y.equals(train[target])
+    assert len(folds) == config["training"]["cv_folds"]

@@ -9,3 +9,5 @@ python scripts/apply_frozen_split.py data/processed/palestine_cars_model_cleaned
 The manifest removes six original training listings and moves 446 retained listings from the earlier training split to reach a 30% holdout. The script checks that the original test listings remain in test, the Cars4Sale split is unchanged, and vehicle groups do not cross the split. The output contains 4,080 training listings and 1,748 test listings. Use a new output path if the CSV already exists.
 
 Pass the four raw features to the shared PAL-12 pipeline. Fit imputation, one-hot encoding and year scaling inside each training fold, with folds grouped by `vehicle_group`.
+
+The script writes rows in manifest order. The training commands also read the same three private handoff files in that order when available. Use the new combined CSV if you work with a single CSV. An older combined CSV can have the same listings in a different order, which can change the fitted Random Forest or SVR.
