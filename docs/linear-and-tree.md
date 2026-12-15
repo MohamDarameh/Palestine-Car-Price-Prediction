@@ -58,3 +58,21 @@ may be optimistic because the same folds were used for selection and comparison.
 | Decision Tree | - | 8 | 5 | 15297.32 | 687.22 | 15684.35 | 14863.79 | 14521.34 | 16444.51 | 14972.62 |
 | Decision Tree | - | 8 | 2 | 15325.94 | 643.68 | 15444.59 | 14964.63 | 14393.73 | 16342.21 | 15484.52 |
 | Decision Tree | - | 8 | 10 | 15734.05 | 438.51 | 15621.04 | 15481.98 | 15220.05 | 16516.06 | 15831.12 |
+
+## Save and evaluate the selected tree
+
+Use the same private files and run these commands from the repository root.
+
+```powershell
+python -m src.training.tune_linear_tree --save-tree
+python -m src.evaluation.score_holdout --model tuned_decision_tree.joblib
+```
+
+The search selected an unrestricted depth and a minimum of two samples per leaf using five grouped training folds. The command saves the pipeline and its validation summary under `models/` before the separate scoring command reads the holdout. Linear Regression kept its intercept.
+
+| Tree | Grouped CV mean MAE (ILS) | Grouped CV SD (ILS) | Original holdout MAE (ILS) |
+| --- | ---: | ---: | ---: |
+| Original depth-12 tree | 14,260.36 | 481.72 | 15,807.02 |
+| Selected tree | 13,279.26 | 439.05 | 14,769.69 |
+
+The selected tree was scored on the same 1,748-listing holdout used in PAL-13. This is a follow-up comparison on that split. The reviewed score was unavailable for the new tree.
