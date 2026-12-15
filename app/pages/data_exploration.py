@@ -13,33 +13,53 @@ FEATURES = {
     "fuel_type": "نوع الوقود",
 }
 PRICE = "asking_price_ils"
+TEAM = "بيانات الفريق"
+DEMO = "بيانات تجريبية"
+IMPORTANCE = {
+    "model_year": 20243.27,
+    "make": 15579.72,
+    "model": 12386.54,
+    "fuel_type": 2523.56,
+}
 
 
 def render():
     page_header("استكشاف البيانات", "إحصاءات أسعار العرض ومواصفات السيارات في مجموعة التدريب.")
-    path = project_path("data", "processed", "palestine_cars_70_30.csv")
-    if not path.is_file():
-        st.info("لعرض الإحصاءات، ضع ملف التقسيم المحلي المعتمد في data/processed/palestine_cars_70_30.csv.")
-        return
+    source = st.selectbox("مجموعة البيانات", (TEAM, DEMO), key="eda_dataset")
+    demo = source == DEMO
+    if demo:
+        path = project_path("examples", "smoke_test_cars.csv")
+    else:
+        path = project_path("data", "processed", "palestine_cars_70_30.csv")
+        if not path.is_file():
+            st.info("ضع ملف التقسيم المحلي المعتمد في data/processed/palestine_cars_70_30.csv أو اختر البيانات التجريبية.")
+            show_importance()
+            return
     try:
-        cars = pd.read_csv(path, usecols=[*FEATURES, PRICE, "split"])
+        columns = [*FEATURES, PRICE]
+        cars = pd.read_csv(path, usecols=columns if demo else columns + ["split"])
     except (OSError, ValueError):
         st.error("تعذّرت قراءة ملف البيانات. تحقّق من صيغة CSV والأعمدة المطلوبة.")
+        show_importance()
         return
 
-    train = cars.loc[cars["split"].eq("train")].copy()
+    train = cars if demo else cars.loc[cars["split"].eq("train")].copy()
     if train.empty:
-        st.warning("ملف التقسيم لا يحتوي على سجلات تدريب.")
+        st.warning("مجموعة البيانات لا تحتوي على سجلات للعرض.")
+        show_importance()
         return
     parsed = pd.to_numeric(train[PRICE], errors="coerce")
     train[PRICE] = parsed.where(np.isfinite(parsed) & parsed.gt(0))
     prices = train[PRICE].dropna()
 
     listings, average, median = st.columns(3)
-    listings.metric("إعلانات التدريب", f"{len(train):,}")
+    listings.metric("إعلانات تجريبية" if demo else "إعلانات التدريب", f"{len(train):,}")
     average.metric("متوسط السعر (شيكل)", f"{prices.mean():,.0f}" if not prices.empty else "غير متاح")
     median.metric("وسيط السعر (شيكل)", f"{prices.median():,.0f}" if not prices.empty else "غير متاح")
-    st.caption("المصادر: بيانات الفريق وCars4Sale.ps. الأسعار هي أسعار العرض بالشيكل.")
+    if demo:
+        st.caption("عشر سجلات خيالية لشرح الرسوم. نتائج النماذج المعروضة في التطبيق تخص بيانات الفريق.")
+    else:
+        st.caption("الرسوم مبنية على تدريب الفريق من بياناته وCars4Sale.ps. الهدف هو سعر العرض بالشيكل.")
     summary = train[[*FEATURES, PRICE]].isna().sum().rename(index={**FEATURES, PRICE: "سعر العرض"})
     with st.expander("المدخلات والقيم المفقودة"):
         st.table(summary.rename("القيم المفقودة أو غير الصالحة").to_frame())
@@ -63,9 +83,23 @@ def render():
     st.subheader("وسيط السعر حسب سنة الصنع")
     train["model_year"] = pd.to_numeric(train["model_year"], errors="coerce")
     by_year = train.groupby("model_year")[PRICE].agg(["count", "median"])
-    by_year = by_year.loc[by_year["count"].ge(20)]
+    if not demo:
+        by_year = by_year.loc[by_year["count"].ge(20)]
     if by_year.empty:
         st.info("لا توجد سنة فيها 20 سعرًا صالحًا على الأقل.")
     else:
         st.line_chart(by_year["median"].rename("وسيط سعر العرض (شيكل)"))
-        st.caption("يعرض الرسم السنوات اللي فيها 20 إعلانًا على الأقل بسعر صالح.")
+        if not demo:
+            st.caption("يعرض الرسم السنوات اللي فيها 20 إعلانًا على الأقل بسعر صالح.")
+
+    show_importance()
+
+
+def show_importance():
+    st.subheader("أهمية الخصائص في نموذج SVR")
+    data = pd.DataFrame({
+        "الخاصية": [FEATURES[feature] for feature in IMPORTANCE],
+        "زيادة متوسط الخطأ (شيكل)": list(IMPORTANCE.values()),
+    })
+    st.bar_chart(data, x="زيادة متوسط الخطأ (شيكل)", y="الخاصية", horizontal=True, sort=False)
+    st.caption("نتائج PAL-21 من بيانات تدريب الفريق. خلط سنة الصنع رفع الخطأ أكثر من أي خاصية ثانية.")
