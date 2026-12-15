@@ -34,7 +34,9 @@ def main():
     result = enrich(cars)
     result.to_csv(args.output, index=False, mode="x")
     for name in ("vehicle_age_at_listing", "fuel_group"):
-        print(f"{name}: {result[name].notna().sum():,}/{len(result):,} listings")
+        count = int(result[name].notna().sum())
+        coverage = count / len(result) if len(result) else 0
+        print(f"{name}: {count:,}/{len(result):,} listings ({coverage:.1%})")
 
 
 if __name__ == "__main__":
