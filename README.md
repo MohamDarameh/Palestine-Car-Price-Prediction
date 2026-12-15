@@ -90,7 +90,7 @@ Run the SVR behavior checks with:
 | `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
 | `app/pages/` | Home, prediction form, training results and training-data exploration |
 | `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
-| `app/demo_catalog.py` | Training-only vehicle options with a small offline fallback |
+| `app/demo_catalog.py` | Manifest training options and configuration validation |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
 | `docs/` | Team responsibilities and data/model handoff instructions |
 | `config.yaml`, `requirements.txt` | Experiment settings and Python dependencies |
@@ -113,6 +113,13 @@ From the repository root, launch the interface with:
 ```
 
 The UI works without a trained artifact and clearly reports unavailable predictions.
+Prediction requires the cleaned v2 data, frozen split manifest and training exclusions.
+Missing or invalid files disable prediction. Only training make/model pairs and
+their observed fuels are supported. Suggested years are optional within 1980–2026.
+Unseen combinations, years outside the pair's range and 1–4 exact matches
+trigger warnings. These counts describe coverage, not prediction intervals.
+Use canonical manufacturer names (e.g. Volkswagen, not VW). Model aliases
+follow the make-specific preprocessing rules.
 The results page displays published scores without loading private data.
 Pages are imported from `app/pages/` and render only when the
 entry point dispatches them. `.streamlit/config.toml` disables Streamlit's automatic

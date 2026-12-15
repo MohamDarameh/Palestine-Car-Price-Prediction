@@ -1,5 +1,6 @@
 import streamlit as st
 
+from pages.inference import predict_price
 from demo_catalog import (
     vehicle_catalog,
     FUEL_LABELS,
@@ -8,11 +9,15 @@ from demo_catalog import (
     MIN_MODEL_YEAR,
 )
 from styles import page_header
-from pages.inference import predict_price
 
 
 def render_inputs():
-    models = vehicle_catalog()
+    try:
+        catalog = vehicle_catalog()
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
+    models = catalog.models
     with st.container(border=True, key="vehicle_inputs"):
         st.subheader("مواصفات السيارة")
         right, left = st.columns(2)
@@ -41,6 +46,10 @@ def render_inputs():
             key="vehicle_model",
             persist_state="session",
         )
+        pair = make, model
+        fuels = catalog.fuels.get(pair, ())
+        if st.session_state.get("vehicle_fuel") not in fuels:
+            st.session_state.vehicle_fuel = None
         model_year = right.number_input(
             "سنة الصنع",
             min_value=MIN_MODEL_YEAR,
@@ -53,7 +62,8 @@ def render_inputs():
         )
         fuel_type = left.selectbox(
             "نوع الوقود",
-            options=list(FUEL_LABELS),
+            options=fuels,
+            disabled=not fuels,
             index=None,
             format_func=FUEL_LABELS.get,
             placeholder="اختر نوع الوقود",
@@ -61,6 +71,9 @@ def render_inputs():
             persist_state="session",
         )
 
+        if pair in catalog.years:
+            years = "، ".join(map(str, catalog.years[pair]))
+            right.caption(f"سنوات الصنع الواردة في التدريب: {years}")
         st.caption(
             f"نموذج SVR · السعر بالشيكل · سنة الصنع من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
         )
@@ -83,8 +96,13 @@ def render_inputs():
                 errors.append(
                     f"يرجى إدخال سنة صنع صحيحة بين {MIN_MODEL_YEAR} و{MAX_MODEL_YEAR}."
                 )
-            if fuel_type not in FUEL_LABELS:
+            if fuel_type not in fuels:
                 errors.append("يرجى اختيار نوع الوقود.")
+            if not errors:
+                try:
+                    catalog.validate(make, model, model_year, fuel_type)
+                except ValueError as exc:
+                    errors.append(str(exc))
             for message in errors:
                 st.error(message)
             if not errors:
@@ -105,7 +123,7 @@ def render_result():
             st.markdown("أدخل المواصفات واضغط توقّع السعر.")
         else:
             try:
-                price = predict_price(**st.session_state.submitted_specs)
+                price = predict_price(**st.session_state.submitted_specs, on_warning=st.warning)
             except FileNotFoundError:
                 st.warning("ملف النموذج غير موجود. ضع tuned_svr.joblib في مجلد models.")
             except (OSError, ValueError, ImportError):

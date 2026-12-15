@@ -75,7 +75,7 @@ def test_custom_navigation_is_the_only_configured_sidebar_navigation():
     ]
 
 
-def test_home_button_updates_navigation_and_preserves_prediction_draft():
+def test_home_button_updates_navigation_and_preserves_prediction_draft(offline_catalog):
     at = app()
     at.button(key="open_prediction").click().run()
     assert not at.exception
@@ -146,7 +146,7 @@ def test_results_match_interim_report_without_private_files(tmp_path, monkeypatc
     assert any("1,748" in item.value and "1,747" in item.value for item in at.caption)
 
 
-def test_home_navigation_buttons_preserve_prediction_state():
+def test_home_navigation_buttons_preserve_prediction_state(offline_catalog):
     at = app()
     snapshot = submit_valid_specs(at)
     for key, page in (("open_data", "استكشاف البيانات"), ("open_results", "الموديلات والنتائج")):
