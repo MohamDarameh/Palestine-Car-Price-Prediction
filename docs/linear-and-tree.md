@@ -76,3 +76,21 @@ The search selected an unrestricted depth and a minimum of two samples per leaf 
 | Selected tree | 13,279.26 | 439.05 | 14,769.69 |
 
 The selected tree was scored on the same 1,748-listing holdout used in PAL-13. This is a follow-up comparison on that split. The reviewed score was unavailable for the new tree.
+
+## Compare the saved models on the original holdout
+
+With the three PAL-13 model files and the private split CSV in place, run:
+
+```powershell
+python -m src.evaluation.student_model_report reports/pal13-local
+```
+
+Choose a new local output folder. The command evaluates the same 1,748 listings for all three saved models and writes aggregate scores and a chart.
+
+| Model | MAE (ILS) | RMSE (ILS) | R² |
+| --- | ---: | ---: | ---: |
+| Linear Regression | 16,738.01 | 28,414.79 | 0.7121 |
+| Original Decision Tree | 15,807.02 | 28,907.49 | 0.7020 |
+| Selected Decision Tree | 14,769.69 | 28,550.90 | 0.7093 |
+
+The selected tree has the lowest MAE. Linear Regression has a slightly lower RMSE, which gives more weight to large misses. In the highest price group, the selected tree averaged about 38,700 ILS in absolute error, compared with about 11,000 ILS in the lowest group. The chart shows group medians to keep individual listing prices private.
