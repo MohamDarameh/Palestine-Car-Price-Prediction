@@ -4,6 +4,16 @@ The scripts bring together the team's listings and the Cars4Sale archive. They s
 
 Cars4Sale listings from December 2025 through September 2026 are used for training. October and November 2026 are held out. The team's original test listings stay held out.
 
+## Row counts
+
+| Stage | Listings |
+| --- | ---: |
+| Cleaned v2 used for modeling | 5,834 |
+| Original training listings removed by the price review | 6 |
+| Final training and test data | 5,828 |
+
+The last line comes from the frozen split handoff in PAL-9. The local audit reports show which records need review and why. Keep those reports with the private input files.
+
 ## Run locally
 
 Run this from the repository root with the original ZIP and the team's approved CSV. Use a new output folder outside the repository.
