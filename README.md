@@ -90,7 +90,7 @@ Run the SVR behavior checks with:
 | `app/app.py` | Page configuration, shared state, custom sidebar navigation and dispatch |
 | `app/pages/` | Home, prediction form, training results and training-data exploration |
 | `app/paths.py`, `app/styles.py` | Shared repository paths and existing RTL/right-side sidebar styling |
-| `app/demo_catalog.py` | Training-only vehicle options with a small offline fallback |
+| `app/demo_catalog.py` | Manifest training options and configuration validation |
 | `reports/`, `tests/` | Shareable evaluation outputs and project checks |
 | `docs/` | Team responsibilities and data/model handoff instructions |
 | `config.yaml`, `requirements.txt` | Experiment settings and Python dependencies |
@@ -113,6 +113,49 @@ From the repository root, launch the interface with:
 ```
 
 The UI works without a trained artifact and clearly reports unavailable predictions.
+Prediction requires the cleaned v2 data, frozen split manifest and training exclusions.
+Missing or invalid files disable prediction. Only training make/model pairs and
+their observed fuels are supported. Suggested years are optional within 1980–2026.
+Unseen combinations, years outside the pair's range and 1–4 exact matches
+trigger warnings. These counts describe coverage, not prediction intervals.
+Use canonical manufacturer names (e.g. Volkswagen, not VW). Model aliases
+follow the make-specific preprocessing rules.
+
+#### Training support on the prediction page
+
+The Arabic card counts listings after catalog normalization and training exclusions.
+The make/model total includes all fuels. The same-fuel subtotal spans all years.
+Comparable listings match make, model and fuel within two model years on either
+side, including the requested year. This five-year window provides local context
+for sparse configurations. Exact matches use all four fields. The counts overlap.
+The year range uses the inclusive minimum and maximum for the make/model across
+fuels, so a year inside the range can still have zero exact matches.
+
+Apply the first matching rule below.
+
+| Support | Rule |
+| --- | --- |
+| Insufficient | Outside the pair's year range or zero comparable listings |
+| Limited | Zero exact matches or fewer than 4 comparable listings |
+| Strong | At least 5 exact matches and at least 15 comparable listings |
+| Moderate | All remaining validated inputs |
+
+The frozen training catalog contains 4,080 listings and 1,169 distinct normalized
+configurations. Weighting each distinct configuration once, the median exact
+count is 1 and the upper quartile is 3. The existing validation cutoff of 5
+requires repeated observations above that quartile. Comparable counts have a
+median of 4 and an upper quartile of 15, which set the two local count cutoffs.
+No grouped SVR out-of-fold errors by coverage were available. These descriptive
+rules use no holdout outcomes and imply no probability or expected error.
+For future validation, rebuild counts inside each training fold before grouping
+the corresponding out-of-fold errors.
+
+Only the displayed asking price rounds to the nearest 1,000 ILS (ties round up).
+Inference retains the raw estimate. Actual sale prices can differ, and mileage,
+condition and accident history are unavailable.
+
+#### Application layout
+
 The results page displays published scores without loading private data.
 Pages are imported from `app/pages/` and render only when the
 entry point dispatches them. `.streamlit/config.toml` disables Streamlit's automatic
