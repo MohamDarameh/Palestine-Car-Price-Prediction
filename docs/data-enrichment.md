@@ -16,3 +16,5 @@ python scripts/enrich_listings.py data/processed/palestine_cars_70_30.csv data/p
 ```
 
 The command prints coverage without displaying individual listings. Keep the output in the approved private storage.
+
+The tests cover the date fallback, missing dates, a negative age and an unknown fuel label. See [test_enrichment.py](../tests/test_enrichment.py).
