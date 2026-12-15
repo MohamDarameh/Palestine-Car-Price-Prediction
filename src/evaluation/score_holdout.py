@@ -19,11 +19,16 @@ MODELS = [
 ]
 
 
-def score_reported_holdout(root, config, models=MODELS):
+def load_original_test(root):
     _, test = load_holdout_split(root)
     if (len(test) != REPORTED_TEST_COUNT or test[LISTING_KEYS].isna().any().any()
             or test.duplicated(LISTING_KEYS).any()):
         raise ValueError(f"Expected {REPORTED_TEST_COUNT:,} test listings with distinct source keys.")
+    return test
+
+
+def score_reported_holdout(root, config, models=MODELS):
+    test = load_original_test(root)
 
     reviewed = reviewed_holdout(
         test, root / REVIEW_PATH, expected_exclusions=REPORTED_EXCLUSIONS,

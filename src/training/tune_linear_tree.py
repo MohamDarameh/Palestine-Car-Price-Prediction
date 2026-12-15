@@ -1,11 +1,12 @@
-"""PAL-17 follow-up. Run python -m src.training.tune_linear_tree from the repo root.
-
-Print all candidate scores without fitting on or scoring the final holdout.
-The earlier PAL-13 artifacts and their published test results stay unchanged.
-"""
+"""Compare Linear Regression and Decision Tree settings on the training folds."""
+import argparse
+import json
+from hashlib import sha256
 from pathlib import Path
 from statistics import mean, pstdev
+from tempfile import TemporaryDirectory
 
+import joblib
 import yaml
 from sklearn.model_selection import ParameterGrid
 
@@ -40,9 +41,51 @@ def search(root):
         yield name, sorted(candidates, key=lambda row: row[0])
 
 
-if __name__ == "__main__":
-    for name, results in search(Path(__file__).resolve().parents[2]):
+def save_tree(root, result):
+    average, options, scores = result
+    config = yaml.safe_load((root / "config.yaml").read_text(encoding="utf-8"))
+    features = config["data"]["features"]
+    target = config["data"]["target"]
+    seed = config["training"]["random_state"]
+    train, handoff = load_manifest_training(root, features, target)
+    [(_, tree, _)] = model_specs(seed, "decision_tree")
+    tree.set_params(**{"regressor__" + name: value for name, value in options.items()})
+    tree.fit(train[features], train[target])
+
+    folder = root / "models"
+    folder.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=folder) as temporary:
+        model = Path(temporary) / "tuned_decision_tree.joblib"
+        joblib.dump(tree, model)
+        info = {
+            "model": "Decision Tree",
+            "parameters": {"criterion": "absolute_error", **options, "random_state": seed},
+            "training_rows": len(train),
+            "validation_mae_ils": {"folds": scores, "mean": average, "sd": pstdev(scores)},
+            "handoff": handoff,
+            "artifact_sha256": sha256(model.read_bytes()).hexdigest(),
+            "final_test_evaluated": False,
+        }
+        summary = model.with_suffix(".json")
+        summary.write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+        model.replace(folder / model.name)
+        summary.replace(folder / summary.name)
+    print("Saved models/tuned_decision_tree.joblib")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--save-tree", action="store_true", help="Fit and save the selected tree on training data")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[2]
+    for name, results in search(root):
         print(name)
         for rank, (mae, params, scores) in enumerate(results, 1):
             print(rank, params, f"MAE {mae:.2f} SD {pstdev(scores):.2f}",
                   [round(v, 2) for v in scores], flush=True)
+        if args.save_tree and name == "decision_tree":
+            save_tree(root, results[0])
+
+
+if __name__ == "__main__":
+    main()

@@ -58,3 +58,51 @@ may be optimistic because the same folds were used for selection and comparison.
 | Decision Tree | - | 8 | 5 | 15297.32 | 687.22 | 15684.35 | 14863.79 | 14521.34 | 16444.51 | 14972.62 |
 | Decision Tree | - | 8 | 2 | 15325.94 | 643.68 | 15444.59 | 14964.63 | 14393.73 | 16342.21 | 15484.52 |
 | Decision Tree | - | 8 | 10 | 15734.05 | 438.51 | 15621.04 | 15481.98 | 15220.05 | 16516.06 | 15831.12 |
+
+## Save and evaluate the selected tree
+
+Use the same private files and run these commands from the repository root.
+
+```powershell
+python -m src.training.tune_linear_tree --save-tree
+python -m src.evaluation.score_holdout --model tuned_decision_tree.joblib
+```
+
+The search selected an unrestricted depth and a minimum of two samples per leaf using five grouped training folds. The command saves the pipeline and its validation summary under `models/` before the separate scoring command reads the holdout. Linear Regression kept its intercept.
+
+| Tree | Grouped CV mean MAE (ILS) | Grouped CV SD (ILS) | Original holdout MAE (ILS) |
+| --- | ---: | ---: | ---: |
+| Original depth-12 tree | 14,260.36 | 481.72 | 15,807.02 |
+| Selected tree | 13,279.26 | 439.05 | 14,769.69 |
+
+The selected tree was scored on the same 1,748-listing holdout used in PAL-13. This is a follow-up comparison on that split. The reviewed score was unavailable for the new tree.
+
+## Compare the saved models on the original holdout
+
+With the three PAL-13 model files and the private split CSV in place, run:
+
+```powershell
+python -m src.evaluation.student_model_report reports/pal13-local
+```
+
+Choose a new local output folder. The command evaluates the same 1,748 listings for all three saved models and writes aggregate scores and a chart.
+
+| Model | MAE (ILS) | RMSE (ILS) | R² |
+| --- | ---: | ---: | ---: |
+| Linear Regression | 16,738.01 | 28,414.79 | 0.7121 |
+| Original Decision Tree | 15,807.02 | 28,907.49 | 0.7020 |
+| Selected Decision Tree | 14,769.69 | 28,550.90 | 0.7093 |
+
+The selected tree has the lowest MAE. Linear Regression has a slightly lower RMSE, which gives more weight to large misses. In the highest price group, the selected tree averaged about 38,700 ILS in absolute error, compared with about 11,000 ILS in the lowest group. The chart shows group medians to keep individual listing prices private.
+
+## Price review follow-up
+
+We reran Linear Regression and both Decision Trees after the [PAL-5 price review](https://github.com/Yahya-Zyoud/Palestine-Car-Price-Prediction/pull/25). Each validation fold checked for price outliers using only its fitting rows. The final fits used 4,068 training listings after setting aside 12 severe outliers. Both runs scored all 1,748 listings in the original holdout with the same model settings.
+
+| Model | Grouped CV before | Grouped CV after | Original test before | Original test after |
+| --- | ---: | ---: | ---: | ---: |
+| Linear Regression | 13,557.13 | 13,460.48 | 16,738.01 | 16,290.41 |
+| Original depth-12 tree | 14,260.36 | 14,260.72 | 15,807.02 | 15,796.01 |
+| Selected tree | 13,279.26 | 13,091.50 | 14,769.69 | 14,480.27 |
+
+All scores are MAE in ILS. The review reduced test MAE by about 448 ILS for Linear Regression and 289 ILS for the selected tree. The depth-12 tree changed little. Run the PAL-5 review with `--compare-models` to reproduce the comparison using the approved private inputs. The results JSON also includes the smaller reviewed-test cohorts.
