@@ -1,6 +1,7 @@
 """Vehicle choices and evidence from the frozen training partition."""
 
 from collections import Counter
+from dataclasses import dataclass
 from functools import lru_cache
 from numbers import Integral
 from pathlib import Path
@@ -30,6 +31,29 @@ FUEL_LABELS["Plug_in_hybrid"] = "هجين قابل للشحن"
 
 
 
+@dataclass(frozen=True)
+class TrainingSupport:
+    exact: int
+    pair: int
+    same_fuel: int
+    nearby: int
+    in_range: bool
+
+    @property
+    def seen(self):
+        return self.exact > 0
+
+    @property
+    def level(self):
+        if not self.in_range or not self.nearby:
+            return "insufficient"
+        if not self.seen or self.nearby < 4:
+            return "limited"
+        if self.exact >= LIMITED_BELOW and self.nearby >= 15:
+            return "strong"
+        return "moderate"
+
+
 class VehicleCatalog:
     def __init__(self, train):
         rows = normalize_model_names(train[FEATURES])
@@ -45,6 +69,19 @@ class VehicleCatalog:
         for pair, group in rows.groupby(["make", "model"]):
             self.years[pair] = tuple(sorted(group.model_year.unique()))
             self.fuels[pair] = tuple(sorted(f.capitalize() for f in group.fuel_type.unique()))
+
+    def support(self, make, model, model_year, fuel_type):
+        frame, _ = self.validate(make, model, model_year, fuel_type)
+        make, model, year, fuel = frame.iloc[0].tolist()
+        pair = make, model
+        years = self.years[pair]
+        return TrainingSupport(
+            exact=self.counts[make, model, year, fuel],
+            pair=sum(n for key, n in self.counts.items() if key[:2] == pair),
+            same_fuel=sum(self.counts[make, model, y, fuel] for y in years),
+            nearby=sum(self.counts[make, model, y, fuel] for y in range(year - 2, year + 3)),
+            in_range=bool(years[0] <= year <= years[-1]),
+        )
 
     def validate(self, make, model, model_year, fuel_type):
         if not all(isinstance(v, str) and v.strip() and v.isprintable()

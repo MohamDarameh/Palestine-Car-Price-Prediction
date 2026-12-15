@@ -145,4 +145,5 @@ def test_svr_app_matches_script_before_rounding(monkeypatch):
     assert at.warning
     assert prices == [expected]
     assert expected == pytest.approx(95002.72374144217, abs=1e-6, rel=0)
-    assert at.metric[0].value == f"{expected:,.0f} ₪"
+    assert at.metric[0].value == "95,000 ₪"
+    assert any("دعم بيانات التدريب" in item.value for item in at.markdown)

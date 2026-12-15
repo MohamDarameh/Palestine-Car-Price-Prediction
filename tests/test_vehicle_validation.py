@@ -80,3 +80,47 @@ def test_manifest_controls_catalog(tmp_path, monkeypatch):
     assert vehicles.models == {"Toyota": ("Corolla",)}
     assert vehicles.years == {("Toyota", "Corolla"): (2020,)}
     assert vehicles.fuels == {("Toyota", "Corolla"): ("Petrol",)}
+
+@pytest.mark.parametrize("exact,nearby,in_range,level", [
+    (0, 0, True, "insufficient"),
+    (0, 15, False, "insufficient"),
+    (0, 15, True, "limited"),
+    (1, 3, True, "limited"),
+    (1, 4, True, "moderate"),
+    (4, 15, True, "moderate"),
+    (5, 14, True, "moderate"),
+    (5, 15, True, "strong"),
+])
+def test_support_boundaries(exact, nearby, in_range, level):
+    result = catalog.TrainingSupport(exact, 20, 18, nearby, in_range)
+    assert result.level == level
+    assert result.seen == bool(exact)
+
+
+def test_comparable_window_and_range():
+    rows = [("Toyota", "Corolla", y, "petrol") for y in (2017, 2018, 2020, 2022, 2023)]
+    rows.extend([("Toyota", "Corolla", 2020, "hybrid"),
+                 ("Toyota", "Other", 2020, "petrol"),
+                 ("Other", "Corolla", 2020, "petrol")])
+    vehicles = catalog.VehicleCatalog(pd.DataFrame(rows, columns=catalog.FEATURES))
+
+    def check(year):
+        return vehicles.support(" Toyota ", "Corolla", year, " PETROL ")
+
+    assert check(2020) == catalog.TrainingSupport(1, 6, 5, 3, True)
+    assert check(2017).in_range and check(2023).in_range
+    assert not check(2019).seen and check(2019).in_range
+    for year in (2016, 2024):
+        assert check(year).nearby == 2
+        assert check(year).level == "insufficient"
+    with pytest.raises(ValueError):
+        vehicles.support("Toyota", "Corolla", 2020, "diesel")
+
+
+@pytest.mark.parametrize("price,expected", [
+    (94999.99, "95,000 ₪"), (95499.99, "95,000 ₪"),
+    (95500, "96,000 ₪"), (499, "أقل من 1,000 ₪"),
+])
+def test_display_price(price, expected):
+    from pages.prediction import display_price
+    assert display_price(price) == expected

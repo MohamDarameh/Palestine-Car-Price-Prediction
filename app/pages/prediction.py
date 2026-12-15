@@ -115,6 +115,27 @@ def render_inputs():
                 }
 
 
+def display_price(price):
+    rounded = int((price + 500) // 1000) * 1000
+    return f"{rounded:,} ₪" if rounded else "أقل من 1,000 ₪"
+
+
+def render_support(support):
+    labels = {
+        "strong": "قوي — تتكرر المواصفات نفسها وتتوفر إعلانات مشابهة كثيرة.",
+        "moderate": "متوسط — ظهرت المواصفات نفسها وتتوفر عدة إعلانات مشابهة.",
+        "limited": "محدود — المواصفات غائبة أو عدد الإعلانات المشابهة قليل.",
+        "insufficient": "غير كافٍ — السنة خارج النطاق أو لا توجد إعلانات مشابهة.",
+    }
+    st.markdown(f"**دعم بيانات التدريب** · {labels[support.level]}")
+    st.write(f"عدد الإعلانات المشابهة: {support.nearby:,} (نفس الشركة والموديل والوقود في سنة الصنع أو خلال سنتين قبلها أو بعدها).")
+    year_status = "داخل" if support.in_range else "خارج"
+    st.caption(f"سنة الصنع {year_status} نطاق السنوات المسجّلة لهذا الموديل. "
+               f"عدد الإعلانات المطابقة تمامًا: {support.exact:,}.")
+    st.caption(f"لنفس الشركة والموديل: {support.pair:,} إعلانًا، منها {support.same_fuel:,} بنفس الوقود. "
+               "هذه الأعداد متداخلة وتقيس توفر البيانات فقط، ولا تضمن دقة التقدير.")
+
+
 def render_result():
     with st.container(border=True, key="price_card"):
         st.subheader("السعر التقديري", icon=":material/sell:")
@@ -123,15 +144,17 @@ def render_result():
             st.markdown("أدخل المواصفات واضغط توقّع السعر.")
         else:
             try:
+                support = vehicle_catalog().support(**st.session_state.submitted_specs)
                 price = predict_price(**st.session_state.submitted_specs, on_warning=st.warning)
             except FileNotFoundError:
                 st.warning("ملف النموذج غير موجود. ضع tuned_svr.joblib في مجلد models.")
             except (OSError, ValueError, ImportError):
                 st.warning("تعذّر التقدير. تحقّق من نسخة النموذج ومواصفات السيارة.")
             else:
-                st.metric("سعر العرض المتوقع", f"{price:,.0f} ₪")
-                st.caption("التقدير لآخر مواصفات أرسلتها. قد يختلف سعر البيع الفعلي.")
-        st.caption("السعر التقديري عند توفره قد يختلف حسب حالة السيارة والسوق.")
+                st.metric("سعر العرض التقديري لأقرب ألف شيكل", display_price(price))
+                st.caption("هذا تقدير لسعر الإعلان، وقد يختلف عن سعر البيع الفعلي.")
+                render_support(support)
+        st.caption("قراءة العدّاد وحالة السيارة وسجل الحوادث غير متاحة للنموذج.")
 
 
 def render_summary():
