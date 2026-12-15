@@ -44,7 +44,8 @@ def make_modeling_data(data_path, manifest_path, exclusions_path):
         raise ValueError("A vehicle group crosses the train/test boundary")
     if joined["split"].value_counts().to_dict() != {"train": 4080, "test": 1748}:
         raise ValueError("Unexpected final split counts")
-    return joined[data.columns]
+    ordered = joined.set_index(keys).loc[pd.MultiIndex.from_frame(manifest[keys])].reset_index()
+    return ordered[data.columns]
 
 
 def main():
