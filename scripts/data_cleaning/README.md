@@ -29,3 +29,5 @@ python scripts/data_cleaning/audit_car_data.py "<private-folder>/private_results
 ```
 
 Check the audit summary and review files in the private output folder. The four model inputs are `make`, `model`, `model_year` and `fuel_type`. The target is the advertised asking price. Keep the source files and row-level outputs in private team storage.
+
+See the [full count audit](../../docs/cleaning-counts.md) for the inputs, exclusions by stage, and the command that prints the final counts by source.
