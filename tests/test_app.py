@@ -7,6 +7,9 @@ from demo_catalog import MAX_MODEL_YEAR, MIN_MODEL_YEAR
 from paths import APP_DIR
 
 
+pytestmark = pytest.mark.usefixtures("offline_catalog")
+
+
 def prediction_page():
     at = AppTest.from_file(str(APP_DIR / "app.py")).run()
     at.radio(key="page_navigation").set_value("توقّع السعر").run()
@@ -16,7 +19,7 @@ def prediction_page():
 
 def fill_valid_inputs(at):
     at.selectbox(key="vehicle_make").select("Toyota").run()
-    at.selectbox(key="vehicle_model").select("Corolla")
+    at.selectbox(key="vehicle_model").select("Corolla").run()
     at.selectbox(key="vehicle_fuel").select("Petrol")
     at.number_input(key="vehicle_year").set_value(2020)
     at.run()
@@ -85,6 +88,8 @@ def test_validation_and_last_valid_snapshot_survive_edits_and_navigation(tmp_pat
     assert any("Corolla" in item.value for item in at.markdown)
 
     at.selectbox(key="vehicle_model").select("Elantra").run()
+    assert at.selectbox(key="vehicle_fuel").value is None
+    at.selectbox(key="vehicle_fuel").select("Hybrid").run()
     at.button(key="submit_specs").click().run()
     assert not at.exception
     assert not at.error
@@ -117,7 +122,7 @@ def test_svr_app_matches_script_before_rounding(monkeypatch):
     import sys
     from pages import inference
 
-    if not inference.MODEL.exists():
+    if not inference.MODEL.exists() or not (inference.ROOT / "data/processed/palestine_cars_model_cleaned_v2.csv").exists():
         pytest.skip("Private tuned SVR is unavailable")
     from pages import prediction
 
@@ -137,6 +142,33 @@ def test_svr_app_matches_script_before_rounding(monkeypatch):
         [sys.executable, "-m", "app.pages.inference", "Toyota", "Corolla", "2020", "petrol"],
         cwd=inference.ROOT, text=True,
     ))
+    assert at.warning
     assert prices == [expected]
     assert expected == pytest.approx(95002.72374144217, abs=1e-6, rel=0)
-    assert at.metric[0].value == f"{expected:,.0f} ₪"
+    assert at.metric[0].value == "95,000 ₪"
+    assert any("دعم بيانات التدريب" in item.value for item in at.markdown)
+
+
+def test_interval_toggle_and_missing_artifact(monkeypatch, tmp_path):
+    from src import conformal
+    from pages import inference
+
+    if not all(p.exists() for p in (
+        conformal.META, conformal.MODEL, inference.MODEL,
+        inference.ROOT / "data/processed/palestine_cars_model_cleaned_v2.csv",
+    )):
+        pytest.skip("Private inference files unavailable")
+    at = prediction_page()
+    fill_valid_inputs(at)
+    at.button(key="submit_specs").click().run()
+    assert not at.checkbox[0].value
+    assert at.metric[0].value.startswith("95,000")
+    at.checkbox[0].check().run()
+    assert not at.exception and len(at.metric) == 1
+    assert at.metric[0].value.startswith("88,000")
+    assert any("62,022" in m.value and "114,832" in m.value for m in at.markdown)
+    monkeypatch.setattr(conformal, "META", tmp_path / "missing.json")
+    at.run()
+    assert not at.exception and not at.metric and at.warning
+    at.checkbox[0].uncheck().run()
+    assert not at.exception and at.metric[0].value.startswith("95,000")

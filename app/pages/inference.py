@@ -5,29 +5,49 @@ from io import BytesIO
 import math
 from pathlib import Path
 import sys
+import warnings
 
 import joblib
-import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "models" / "tuned_svr.joblib"
 DIGEST = "a1688ecdc8a6bb6fb58afb2d460fda4df37e691247d65a35295d623ad7319c0a"
-FEATURES = ["make", "model", "model_year", "fuel_type"]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+if __package__ == "app.pages":
+    from ..demo_catalog import vehicle_catalog
+else:
+    from demo_catalog import vehicle_catalog
 
 
-def predict_price(make, model, model_year, fuel_type):
+class CoverageWarning(UserWarning):
+    pass
+
+
+def predict_price(make, model, model_year, fuel_type, *, on_warning=None):
     """Use only the verified team artifact and its embedded preprocessing."""
     raw = MODEL.read_bytes()
     if sha256(raw).hexdigest() != DIGEST:
         raise ValueError("The SVR artifact does not match the approved version.")
-    # Joblib needs the project's preprocessing module even outside the repo cwd.
-    if str(ROOT) not in sys.path:
-        sys.path.insert(0, str(ROOT))
-    pipeline = joblib.load(BytesIO(raw))
-    fuel = fuel_type.strip().lower()
-    if not make.strip() or not model.strip() or not 1980 <= model_year <= 2026:
-        raise ValueError("Invalid vehicle specifications.")
-    frame = pd.DataFrame([[make, model, model_year, fuel]], columns=FEATURES)
+    return _checked_price(joblib.load(BytesIO(raw)), make, model, model_year, fuel_type, on_warning)
+
+
+def predict_interval(make, model, model_year, fuel_type, *, on_warning=None):
+    from src.conformal import bounds, verified
+
+    pipeline, info = verified()
+    price = _checked_price(pipeline, make, model, model_year, fuel_type, on_warning)
+    return price, *bounds(price, info["q"])
+
+
+def _checked_price(pipeline, make, model, model_year, fuel_type, on_warning):
+    frame, messages = vehicle_catalog().validate(make, model, model_year, fuel_type)
+    for message in messages:
+        if on_warning is None:
+            warnings.warn(message, CoverageWarning, stacklevel=2)
+        else:
+            on_warning(message)
     normalized = pipeline.named_steps["normalize_names"].transform(frame)
     encoder = pipeline.named_steps["preprocess"].named_transformers_["categories"].named_steps["encode"]
     for field, values in zip(["make", "model", "fuel_type"], encoder.categories_):

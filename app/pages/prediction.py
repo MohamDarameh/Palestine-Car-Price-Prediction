@@ -1,5 +1,6 @@
 import streamlit as st
 
+from pages.inference import predict_price, predict_interval
 from demo_catalog import (
     vehicle_catalog,
     FUEL_LABELS,
@@ -8,11 +9,15 @@ from demo_catalog import (
     MIN_MODEL_YEAR,
 )
 from styles import page_header
-from pages.inference import predict_price
 
 
 def render_inputs():
-    models = vehicle_catalog()
+    try:
+        catalog = vehicle_catalog()
+    except ValueError as exc:
+        st.warning(str(exc))
+        return
+    models = catalog.models
     with st.container(border=True, key="vehicle_inputs"):
         st.subheader("مواصفات السيارة")
         right, left = st.columns(2)
@@ -41,6 +46,10 @@ def render_inputs():
             key="vehicle_model",
             persist_state="session",
         )
+        pair = make, model
+        fuels = catalog.fuels.get(pair, ())
+        if st.session_state.get("vehicle_fuel") not in fuels:
+            st.session_state.vehicle_fuel = None
         model_year = right.number_input(
             "سنة الصنع",
             min_value=MIN_MODEL_YEAR,
@@ -53,7 +62,8 @@ def render_inputs():
         )
         fuel_type = left.selectbox(
             "نوع الوقود",
-            options=list(FUEL_LABELS),
+            options=fuels,
+            disabled=not fuels,
             index=None,
             format_func=FUEL_LABELS.get,
             placeholder="اختر نوع الوقود",
@@ -61,6 +71,9 @@ def render_inputs():
             persist_state="session",
         )
 
+        if pair in catalog.years:
+            years = "، ".join(map(str, catalog.years[pair]))
+            right.caption(f"سنوات الصنع الواردة في التدريب: {years}")
         st.caption(
             f"نموذج SVR · السعر بالشيكل · سنة الصنع من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
         )
@@ -83,8 +96,13 @@ def render_inputs():
                 errors.append(
                     f"يرجى إدخال سنة صنع صحيحة بين {MIN_MODEL_YEAR} و{MAX_MODEL_YEAR}."
                 )
-            if fuel_type not in FUEL_LABELS:
+            if fuel_type not in fuels:
                 errors.append("يرجى اختيار نوع الوقود.")
+            if not errors:
+                try:
+                    catalog.validate(make, model, model_year, fuel_type)
+                except ValueError as exc:
+                    errors.append(str(exc))
             for message in errors:
                 st.error(message)
             if not errors:
@@ -97,6 +115,27 @@ def render_inputs():
                 }
 
 
+def display_price(price):
+    rounded = int((price + 500) // 1000) * 1000
+    return f"{rounded:,} ₪" if rounded else "أقل من 1,000 ₪"
+
+
+def render_support(support):
+    labels = {
+        "strong": "قوي — تتكرر المواصفات نفسها وتتوفر إعلانات مشابهة كثيرة.",
+        "moderate": "متوسط — ظهرت المواصفات نفسها وتتوفر عدة إعلانات مشابهة.",
+        "limited": "محدود — المواصفات غائبة أو عدد الإعلانات المشابهة قليل.",
+        "insufficient": "غير كافٍ — السنة خارج النطاق أو لا توجد إعلانات مشابهة.",
+    }
+    st.markdown(f"**دعم بيانات التدريب** · {labels[support.level]}")
+    st.write(f"عدد الإعلانات المشابهة: {support.nearby:,} (نفس الشركة والموديل والوقود في سنة الصنع أو خلال سنتين قبلها أو بعدها).")
+    year_status = "داخل" if support.in_range else "خارج"
+    st.caption(f"سنة الصنع {year_status} نطاق السنوات المسجّلة لهذا الموديل. "
+               f"عدد الإعلانات المطابقة تمامًا: {support.exact:,}.")
+    st.caption(f"لنفس الشركة والموديل: {support.pair:,} إعلانًا، منها {support.same_fuel:,} بنفس الوقود. "
+               "هذه الأعداد متداخلة وتقيس توفر البيانات فقط، ولا تضمن دقة التقدير.")
+
+
 def render_result():
     with st.container(border=True, key="price_card"):
         st.subheader("السعر التقديري", icon=":material/sell:")
@@ -104,16 +143,33 @@ def render_result():
             st.subheader("بانتظار المواصفات")
             st.markdown("أدخل المواصفات واضغط توقّع السعر.")
         else:
+            if st.checkbox("عرض نموذج تجريبي منفصل مع نطاق تنبؤ"):
+                st.warning("استهدفنا تغطية ٩٠٪ من مجموعات السيارات الجديدة. شمل النطاق كل الإعلانات في ٨٨٫٣٪ من مجموعات الاختبار. لا يضمن ذلك سعر سيارة بعينها.")
+                st.caption("شمل النطاق ٧٤٪ فقط من الإعلانات ذات المواصفات غير المشاهدة عند التدريب، و٦١٪ فقط من الإعلانات بسعر ٢٠٠ ألف شيكل أو أكثر.")
+                try:
+                    point, low, high = predict_interval(**st.session_state.submitted_specs, on_warning=st.warning)
+                except (OSError, ValueError, ImportError):
+                    st.warning("تعذّر التحقق من النموذج التجريبي أو المواصفات. ألغِ الخيار للعودة إلى النموذج المعتمد.")
+                else:
+                    import math
+                    st.metric("سعر العرض التجريبي بالشيكل", display_price(point))
+                    st.write(f"نطاق سعر العرض من {math.floor(low):,} إلى {math.ceil(high):,} شيكل")
+                    st.caption("النطاق لسعر إعلان جديد، وليس فاصل ثقة لمتوسط الأسعار أو تقديراً لسعر البيع النهائي.")
+                    st.caption("الأعداد أدناه لمجموعة التدريب الكاملة. استُخدم جزء منها فقط لتدريب النموذج التجريبي والباقي لمعايرة النطاق.")
+                    render_support(vehicle_catalog().support(**st.session_state.submitted_specs))
+                return
             try:
-                price = predict_price(**st.session_state.submitted_specs)
+                support = vehicle_catalog().support(**st.session_state.submitted_specs)
+                price = predict_price(**st.session_state.submitted_specs, on_warning=st.warning)
             except FileNotFoundError:
                 st.warning("ملف النموذج غير موجود. ضع tuned_svr.joblib في مجلد models.")
             except (OSError, ValueError, ImportError):
                 st.warning("تعذّر التقدير. تحقّق من نسخة النموذج ومواصفات السيارة.")
             else:
-                st.metric("سعر العرض المتوقع", f"{price:,.0f} ₪")
-                st.caption("التقدير لآخر مواصفات أرسلتها. قد يختلف سعر البيع الفعلي.")
-        st.caption("السعر التقديري عند توفره قد يختلف حسب حالة السيارة والسوق.")
+                st.metric("سعر العرض التقديري لأقرب ألف شيكل", display_price(price))
+                st.caption("هذا تقدير لسعر الإعلان، وقد يختلف عن سعر البيع الفعلي.")
+                render_support(support)
+        st.caption("قراءة العدّاد وحالة السيارة وسجل الحوادث غير متاحة للنموذج.")
 
 
 def render_summary():
