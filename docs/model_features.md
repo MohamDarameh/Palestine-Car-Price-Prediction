@@ -19,3 +19,7 @@ The shared pipeline applies the same name rules in training and prediction. Thes
 | Hyundai | `h1` | H-1 |
 | Toyota | `landcruiser` | Land Cruiser |
 | MG | `mg3` | MG 3 |
+
+## Example input
+
+An estimate can start with `Hyundai`, `santafe`, `2020` and `petrol`. The pipeline maps `santafe` to `Santa Fe` for Hyundai, then encodes the categories and uses 2020 as the manufacturing year. The model returns an asking-price estimate in ILS.
