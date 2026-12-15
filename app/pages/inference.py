@@ -30,13 +30,24 @@ def predict_price(make, model, model_year, fuel_type, *, on_warning=None):
     raw = MODEL.read_bytes()
     if sha256(raw).hexdigest() != DIGEST:
         raise ValueError("The SVR artifact does not match the approved version.")
+    return _checked_price(joblib.load(BytesIO(raw)), make, model, model_year, fuel_type, on_warning)
+
+
+def predict_interval(make, model, model_year, fuel_type, *, on_warning=None):
+    from src.conformal import bounds, verified
+
+    pipeline, info = verified()
+    price = _checked_price(pipeline, make, model, model_year, fuel_type, on_warning)
+    return price, *bounds(price, info["q"])
+
+
+def _checked_price(pipeline, make, model, model_year, fuel_type, on_warning):
     frame, messages = vehicle_catalog().validate(make, model, model_year, fuel_type)
     for message in messages:
         if on_warning is None:
             warnings.warn(message, CoverageWarning, stacklevel=2)
         else:
             on_warning(message)
-    pipeline = joblib.load(BytesIO(raw))
     normalized = pipeline.named_steps["normalize_names"].transform(frame)
     encoder = pipeline.named_steps["preprocess"].named_transformers_["categories"].named_steps["encode"]
     for field, values in zip(["make", "model", "fuel_type"], encoder.categories_):
