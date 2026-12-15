@@ -8,7 +8,7 @@ from demo_catalog import (
     MIN_MODEL_YEAR,
 )
 from styles import page_header
-from pages.inference import predict_price
+from pages.inference import predict_price, predict_interval
 
 
 def render_inputs():
@@ -104,6 +104,19 @@ def render_result():
             st.subheader("بانتظار المواصفات")
             st.markdown("أدخل المواصفات واضغط توقّع السعر.")
         else:
+            if st.checkbox("عرض نموذج تجريبي منفصل مع نطاق تنبؤ"):
+                st.warning("استهدفنا تغطية ٩٠٪ من مجموعات السيارات الجديدة. شمل النطاق كل الإعلانات في ٨٨٫٣٪ من مجموعات الاختبار. لا يضمن ذلك سعر سيارة بعينها.")
+                st.caption("شمل النطاق ٧٤٪ فقط من الإعلانات ذات المواصفات غير المشاهدة عند التدريب، و٦١٪ فقط من الإعلانات بسعر ٢٠٠ ألف شيكل أو أكثر.")
+                try:
+                    point, low, high = predict_interval(**st.session_state.submitted_specs)
+                except (OSError, ValueError, ImportError):
+                    st.warning("تعذّر التحقق من النموذج التجريبي أو المواصفات. ألغِ الخيار للعودة إلى النموذج المعتمد.")
+                else:
+                    import math
+                    st.metric("سعر العرض التجريبي بالشيكل", f"{point:,.0f}")
+                    st.write(f"نطاق سعر العرض من {math.floor(low):,} إلى {math.ceil(high):,} شيكل")
+                    st.caption("النطاق لسعر إعلان جديد، وليس فاصل ثقة لمتوسط الأسعار أو تقديراً لسعر البيع النهائي.")
+                return
             try:
                 price = predict_price(**st.session_state.submitted_specs)
             except FileNotFoundError:

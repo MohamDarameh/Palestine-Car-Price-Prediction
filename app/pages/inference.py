@@ -24,6 +24,19 @@ def predict_price(make, model, model_year, fuel_type):
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     pipeline = joblib.load(BytesIO(raw))
+    return checked_price(pipeline, make, model, model_year, fuel_type)
+
+
+def predict_interval(make, model, model_year, fuel_type):
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from src.conformal import verified, bounds
+    pipeline, info = verified()
+    price = checked_price(pipeline, make, model, model_year, fuel_type)
+    return price, *bounds(price, info["q"])
+
+
+def checked_price(pipeline, make, model, model_year, fuel_type):
     fuel = fuel_type.strip().lower()
     if not make.strip() or not model.strip() or not 1980 <= model_year <= 2026:
         raise ValueError("Invalid vehicle specifications.")
