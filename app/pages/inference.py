@@ -1,32 +1,38 @@
 """Run from the repository root with python -m app.pages.inference."""
 import argparse
+from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
 import math
 from pathlib import Path
-import sys
 
 import joblib
 import pandas as pd
+
+from src.data.vehicle_reference import validate_vehicle
+
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "models" / "tuned_svr.joblib"
 DIGEST = "a1688ecdc8a6bb6fb58afb2d460fda4df37e691247d65a35295d623ad7319c0a"
 FEATURES = ["make", "model", "model_year", "fuel_type"]
 
+@lru_cache(maxsize=2)
+def _verified_pipeline(path, modified_ns, size, digest):
+    raw = Path(path).read_bytes()
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError("The SVR artifact does not match the approved version.")
+    return joblib.load(BytesIO(raw))
+
 
 def predict_price(make, model, model_year, fuel_type):
     """Use only the verified team artifact and its embedded preprocessing."""
-    raw = MODEL.read_bytes()
-    if sha256(raw).hexdigest() != DIGEST:
-        raise ValueError("The SVR artifact does not match the approved version.")
-    # Joblib needs the project's preprocessing module even outside the repo cwd.
-    if str(ROOT) not in sys.path:
-        sys.path.insert(0, str(ROOT))
-    pipeline = joblib.load(BytesIO(raw))
+    stat = MODEL.stat()
+    pipeline = _verified_pipeline(str(MODEL), stat.st_mtime_ns, stat.st_size, DIGEST)
     fuel = fuel_type.strip().lower()
     if not make.strip() or not model.strip() or not 1980 <= model_year <= 2026:
         raise ValueError("Invalid vehicle specifications.")
+    validate_vehicle(make, model, model_year, fuel)
     frame = pd.DataFrame([[make, model, model_year, fuel]], columns=FEATURES)
     normalized = pipeline.named_steps["normalize_names"].transform(frame)
     encoder = pipeline.named_steps["preprocess"].named_transformers_["categories"].named_steps["encode"]

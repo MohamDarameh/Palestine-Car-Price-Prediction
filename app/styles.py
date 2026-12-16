@@ -1,4 +1,4 @@
-"""Shared Arabic RTL and right-side sidebar styles."""
+"""Shared English LTR styling and the existing right-side sidebar."""
 
 import streamlit as st
 
@@ -7,18 +7,18 @@ def apply_styles():
     st.html("""
 <style>
     main, [data-testid="stSidebar"] {
-        font-family: 'Tajawal', 'Cairo', 'Segoe UI', sans-serif;
+        font-family: 'Segoe UI', Arial, sans-serif;
     }
 
     main h1, main h2, main h3, main p,
     main label, main input, main table, main [role="combobox"] {
-        direction: rtl;
-        text-align: right;
+        direction: ltr;
+        text-align: left;
     }
 
     .st-key-vehicle_inputs, .st-key-prediction_layout,
     .st-key-home_steps, .st-key-home_links {
-        direction: rtl;
+        direction: ltr;
     }
 
     .st-key-page_banner {
@@ -86,8 +86,8 @@ def apply_styles():
     [data-testid="stSidebar"] h2,
     [data-testid="stSidebar"] p,
     .st-key-page_navigation {
-        direction: rtl;
-        text-align: right;
+        direction: ltr;
+        text-align: left;
     }
 
     [data-testid="stSidebar"][data-collapsed="true"] {
@@ -112,6 +112,6 @@ def apply_styles():
 def page_header(title: str, description: str):
     """Render the same native text banner on every page; no image is required."""
     with st.container(key="page_banner"):
-        st.caption("السوق الفلسطيني · أسعار السيارات المستعملة")
+        st.caption("Palestinian market · Used-car asking prices")
         st.title(title)
         st.markdown(description)

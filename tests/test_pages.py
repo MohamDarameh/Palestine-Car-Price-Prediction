@@ -1,13 +1,19 @@
 """PAL-24 navigation, prediction persistence, and PAL-23 results."""
 
 import subprocess
+import re
 import sys
 import tomllib
+
+import pytest
 
 from streamlit.testing.v1 import AppTest
 
 import paths
 from paths import APP_DIR, REPO_ROOT
+
+
+pytestmark = pytest.mark.usefixtures("app_training_reference")
 
 
 def app():
@@ -21,7 +27,7 @@ def navigate(at, page):
 
 
 def submit_valid_specs(at):
-    navigate(at, "توقّع السعر")
+    navigate(at, "Predict Price")
     at.selectbox(key="vehicle_make").select("Toyota").run()
     at.selectbox(key="vehicle_model").select("Corolla").run()
     at.selectbox(key="vehicle_fuel").select("Petrol").run()
@@ -40,9 +46,9 @@ def test_shared_paths_work_from_another_working_directory(tmp_path, monkeypatch)
     assert paths.project_path("reports") == REPO_ROOT / "reports"
     assert paths.project_path("models") == REPO_ROOT / "models"
     at = app()
-    navigate(at, "استكشاف البيانات")
-    assert any("ملف التقسيم المحلي المعتمد" in item.value for item in at.info)
-    navigate(at, "الموديلات والنتائج")
+    navigate(at, "Data Exploration")
+    assert any("approved local split file" in item.value for item in at.info)
+    navigate(at, "Models & Results")
     assert len(at.table) == 1
     assert not at.info
 
@@ -50,7 +56,7 @@ def test_shared_paths_work_from_another_working_directory(tmp_path, monkeypatch)
 def test_startup_in_a_fresh_python_process():
     script = """
 from streamlit.testing.v1 import AppTest
-at = AppTest.from_file('app/app.py').run()
+at = AppTest.from_file('app/app.py', default_timeout=10).run()
 assert not at.exception, str(at.exception)
 for page in at.radio(key='page_navigation').options:
     at.radio(key='page_navigation').set_value(page).run()
@@ -71,7 +77,7 @@ def test_custom_navigation_is_the_only_configured_sidebar_navigation():
     at = app()
     assert len(at.radio) == 1
     assert at.radio(key="page_navigation").options == [
-        "الرئيسية", "استكشاف البيانات", "الموديلات والنتائج", "توقّع السعر",
+        "Home", "Data Exploration", "Models & Results", "Predict Price",
     ]
 
 
@@ -79,10 +85,10 @@ def test_home_button_updates_navigation_and_preserves_prediction_draft():
     at = app()
     at.button(key="open_prediction").click().run()
     assert not at.exception
-    assert at.radio(key="page_navigation").value == "توقّع السعر"
-    assert at.title[0].value == "🚗 قدّر سعر سيارتك"
+    assert at.radio(key="page_navigation").value == "Predict Price"
+    assert at.title[0].value == "🚗 Estimate Your Car Price"
     snapshot = submit_valid_specs(at)
-    for page in ("الرئيسية", "استكشاف البيانات", "الموديلات والنتائج", "الرئيسية"):
+    for page in ("Home", "Data Exploration", "Models & Results", "Home"):
         navigate(at, page)
     at.button(key="open_prediction").click().run()
     assert not at.exception
@@ -95,8 +101,8 @@ def test_home_button_updates_navigation_and_preserves_prediction_draft():
 
 def test_exploration_guides_setup_without_private_files(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
-    at = navigate(app(), "استكشاف البيانات")
-    assert any("ملف التقسيم المحلي المعتمد" in item.value for item in at.info)
+    at = navigate(app(), "Data Exploration")
+    assert any("approved local split file" in item.value for item in at.info)
     assert not at.metric and not at.dataframe and not at.table
     assert not at.get("echarts_chart") and not at.get("tab_container")
 
@@ -110,7 +116,7 @@ def test_exploration_uses_training_only(tmp_path, monkeypatch):
     rows += ["Toyota,Corolla,2020,diesel,999999,test"]
     (data / "palestine_cars_70_30.csv").write_text("\n".join(rows), encoding="utf-8")
 
-    at = navigate(app(), "استكشاف البيانات")
+    at = navigate(app(), "Data Exploration")
     assert [metric.value for metric in at.metric] == ["20", "50,000", "50,000"]
     assert len(at.get("vega_lite_chart")) == 3
     assert not at.info
@@ -119,13 +125,13 @@ def test_exploration_uses_training_only(tmp_path, monkeypatch):
 def test_results_match_interim_report_without_private_files(tmp_path, monkeypatch):
     report = (REPO_ROOT / "reports/final-model-evaluation.md").read_text(encoding="utf-8")
     rows = [line.strip("|").split("|") for line in report.splitlines() if line.startswith("|")][2:8]
-    expected = [[v.strip().replace("Pending", "بانتظار التقييم") for v in row[1:]] for row in rows]
+    expected = [[v.strip() for v in row[1:]] for row in rows]
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
-    at = navigate(app(), "الموديلات والنتائج")
+    at = navigate(app(), "Models & Results")
     table = at.table[0].value
-    assert list(table.columns) == ["النموذج", "التحقق المتقاطع", "الاختبار الأصلي", "بعد المراجعة"]
+    assert list(table.columns) == ["Model", "Cross-validation", "Original holdout", "Reviewed holdout"]
     assert table.iloc[:, 0].tolist() == [
-        "وسيط أسعار التدريب", "Random Forest", "SVR", "XGBoost", "Linear Regression", "Decision Tree",
+        "Training-median baseline", "Random Forest", "SVR", "XGBoost", "Linear Regression", "Decision Tree",
     ]
     assert table.iloc[:, 1:].values.tolist() == expected
     assert any("1,748" in item.value and "1,747" in item.value for item in at.caption)
@@ -134,12 +140,35 @@ def test_results_match_interim_report_without_private_files(tmp_path, monkeypatc
 def test_home_navigation_buttons_preserve_prediction_state():
     at = app()
     snapshot = submit_valid_specs(at)
-    for key, page in (("open_data", "استكشاف البيانات"), ("open_results", "الموديلات والنتائج")):
-        navigate(at, "الرئيسية")
+    for key, page in (("open_data", "Data Exploration"), ("open_results", "Models & Results")):
+        navigate(at, "Home")
         at.button(key=key).click().run()
         assert not at.exception
         assert at.radio(key="page_navigation").value == page
         assert at.title[0].value == page
-    navigate(at, "توقّع السعر")
+    navigate(at, "Predict Price")
     assert at.session_state["submitted_specs"] == snapshot
     assert at.selectbox(key="vehicle_model").value == "Corolla"
+
+
+def test_all_pages_and_validation_messages_are_english():
+    at = app()
+    for page in ("Home", "Data Exploration", "Models & Results", "Predict Price"):
+        navigate(at, page)
+        if page == "Predict Price":
+            at.button(key="submit_specs").click().run()
+        assert not at.exception
+        for kind in ("title", "header", "subheader", "markdown", "caption", "info", "warning", "error", "table"):
+            for element in getattr(at, kind):
+                assert not re.search(r"[\u0600-\u06ff]", str(element.value))
+        for kind in ("selectbox", "number_input", "radio", "button"):
+            for widget in getattr(at, kind):
+                assert not re.search(r"[\u0600-\u06ff]", widget.label)
+
+
+def test_previous_language_navigation_value_does_not_break_startup():
+    at = AppTest.from_file(str(APP_DIR / "app.py"))
+    at.session_state["page_navigation"] = "previous-language-page"
+    at.run()
+    assert not at.exception
+    assert at.radio(key="page_navigation").value == "Home"
