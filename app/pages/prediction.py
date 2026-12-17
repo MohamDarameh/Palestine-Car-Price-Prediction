@@ -1,6 +1,6 @@
 import streamlit as st
 
-from pages.inference import predict_price, predict_interval
+from pages.inference import DEFAULT_ESTIMATOR, ESTIMATORS, predict_price, predict_interval
 from demo_catalog import (
     vehicle_catalog,
     FUEL_LABELS,
@@ -20,6 +20,9 @@ def render_inputs():
     models = catalog.models
     with st.container(border=True, key="vehicle_inputs"):
         st.subheader("مواصفات السيارة")
+        estimator = st.selectbox(
+            "نموذج التنبؤ بالسعر", list(ESTIMATORS), key="price_estimator", persist_state="session",
+        )
         right, left = st.columns(2)
         make = right.selectbox(
             "الشركة المصنّعة",
@@ -75,7 +78,7 @@ def render_inputs():
             years = "، ".join(map(str, catalog.years[pair]))
             right.caption(f"سنوات الصنع الواردة في التدريب: {years}")
         st.caption(
-            f"نموذج SVR · السعر بالشيكل · سنة الصنع من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
+            f"نموذج {estimator} · السعر بالشيكل · سنة الصنع من {MIN_MODEL_YEAR} إلى {MAX_MODEL_YEAR}."
         )
 
         with st.container(horizontal_alignment="right"):
@@ -107,6 +110,7 @@ def render_inputs():
                 st.error(message)
             if not errors:
                 # Independent snapshot: editing widgets never changes the last submission.
+                st.session_state.submitted_estimator = estimator
                 st.session_state.submitted_specs = {
                     "make": make,
                     "model": model,
@@ -143,7 +147,9 @@ def render_result():
             st.subheader("بانتظار المواصفات")
             st.markdown("أدخل المواصفات واضغط توقّع السعر.")
         else:
-            if st.checkbox("عرض نموذج تجريبي منفصل مع نطاق تنبؤ"):
+            estimator = st.session_state.get("submitted_estimator", DEFAULT_ESTIMATOR)
+            st.caption(f"نموذج التنبؤ المستخدم: {estimator}")
+            if estimator == DEFAULT_ESTIMATOR and st.checkbox("عرض نموذج تجريبي منفصل مع نطاق تنبؤ"):
                 st.warning("استهدفنا تغطية ٩٠٪ من مجموعات السيارات الجديدة. شمل النطاق كل الإعلانات في ٨٨٫٣٪ من مجموعات الاختبار. لا يضمن ذلك سعر سيارة بعينها.")
                 st.caption("شمل النطاق ٧٤٪ فقط من الإعلانات ذات المواصفات غير المشاهدة عند التدريب، و٦١٪ فقط من الإعلانات بسعر ٢٠٠ ألف شيكل أو أكثر.")
                 try:
@@ -160,9 +166,9 @@ def render_result():
                 return
             try:
                 support = vehicle_catalog().support(**st.session_state.submitted_specs)
-                price = predict_price(**st.session_state.submitted_specs, on_warning=st.warning)
+                price = predict_price(**st.session_state.submitted_specs, estimator=estimator, on_warning=st.warning)
             except FileNotFoundError:
-                st.warning("ملف النموذج غير موجود. ضع tuned_svr.joblib في مجلد models.")
+                st.warning(f"ملف نموذج {estimator} غير متوفر. ضع {ESTIMATORS[estimator]}.joblib في مجلد models.")
             except (OSError, ValueError, ImportError):
                 st.warning("تعذّر التقدير. تحقّق من نسخة النموذج ومواصفات السيارة.")
             else:
