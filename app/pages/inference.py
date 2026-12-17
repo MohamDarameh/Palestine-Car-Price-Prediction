@@ -1,5 +1,6 @@
 """Run from the repository root with python -m app.pages.inference."""
 import argparse
+from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
 import math
@@ -25,12 +26,17 @@ class CoverageWarning(UserWarning):
     pass
 
 
+@lru_cache(maxsize=1)
+def _verified_pipeline(raw, digest):
+    if sha256(raw).hexdigest() != digest:
+        raise ValueError("The SVR artifact does not match the approved version.")
+    return joblib.load(BytesIO(raw))
+
+
 def predict_price(make, model, model_year, fuel_type, *, on_warning=None):
     """Use only the verified team artifact and its embedded preprocessing."""
-    raw = MODEL.read_bytes()
-    if sha256(raw).hexdigest() != DIGEST:
-        raise ValueError("The SVR artifact does not match the approved version.")
-    return _checked_price(joblib.load(BytesIO(raw)), make, model, model_year, fuel_type, on_warning)
+    pipeline = _verified_pipeline(MODEL.read_bytes(), DIGEST)
+    return _checked_price(pipeline, make, model, model_year, fuel_type, on_warning)
 
 
 def predict_interval(make, model, model_year, fuel_type, *, on_warning=None):

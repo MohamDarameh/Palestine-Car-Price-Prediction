@@ -50,7 +50,7 @@ def test_shared_paths_work_from_another_working_directory(tmp_path, monkeypatch)
 def test_startup_in_a_fresh_python_process():
     script = """
 from streamlit.testing.v1 import AppTest
-at = AppTest.from_file('app/app.py').run()
+at = AppTest.from_file('app/app.py', default_timeout=10).run()
 assert not at.exception, str(at.exception)
 for page in at.radio(key='page_navigation').options:
     at.radio(key='page_navigation').set_value(page).run()

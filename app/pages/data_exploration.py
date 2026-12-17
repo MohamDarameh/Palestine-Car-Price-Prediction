@@ -62,7 +62,7 @@ def render():
         st.caption("الرسوم مبنية على تدريب الفريق من بياناته وCars4Sale.ps. الهدف هو سعر العرض بالشيكل.")
     summary = train[[*FEATURES, PRICE]].isna().sum().rename(index={**FEATURES, PRICE: "سعر العرض"})
     with st.expander("المدخلات والقيم المفقودة"):
-        st.table(summary.rename("القيم المفقودة أو غير الصالحة").to_frame())
+        st.table(summary.rename("القيم المفقودة أو غير الصالحة").to_frame(), alt="عدد القيم المفقودة أو غير الصالحة لكل حقل.")
 
     if prices.empty:
         st.warning("ما في أسعار صالحة لعرض توزيع الأسعار.")
@@ -71,14 +71,14 @@ def render():
         counts, edges = np.histogram(prices, bins=12)
         ranges = [f"{low:,.2f} – {high:,.2f}" for low, high in zip(edges[:-1], edges[1:])]
         histogram = pd.DataFrame({"نطاق السعر (شيكل)": ranges, "عدد الإعلانات": counts})
-        st.bar_chart(histogram, x="نطاق السعر (شيكل)", y="عدد الإعلانات", sort=False)
+        st.bar_chart(histogram, x="نطاق السعر (شيكل)", y="عدد الإعلانات", sort=False, alt="عدد الإعلانات في كل نطاق من أسعار العرض بالشيكل.")
 
     st.subheader("عدد الإعلانات حسب نوع الوقود")
     fuels = train["fuel_type"].value_counts()
     if fuels.empty:
         st.info("نوع الوقود غير متاح في بيانات التدريب.")
     else:
-        st.bar_chart(fuels.rename("عدد الإعلانات"), sort=False)
+        st.bar_chart(fuels.rename("عدد الإعلانات"), sort=False, alt="عدد الإعلانات لكل نوع من الوقود.")
 
     st.subheader("وسيط السعر حسب سنة الصنع")
     train["model_year"] = pd.to_numeric(train["model_year"], errors="coerce")
@@ -88,7 +88,7 @@ def render():
     if by_year.empty:
         st.info("لا توجد سنة فيها 20 سعرًا صالحًا على الأقل.")
     else:
-        st.line_chart(by_year["median"].rename("وسيط سعر العرض (شيكل)"))
+        st.line_chart(by_year["median"].rename("وسيط سعر العرض (شيكل)"), alt="وسيط سعر العرض بالشيكل لكل سنة صنع معروضة.")
         if not demo:
             st.caption("يعرض الرسم السنوات اللي فيها 20 إعلانًا على الأقل بسعر صالح.")
 
