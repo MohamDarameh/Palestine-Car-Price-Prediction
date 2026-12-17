@@ -37,7 +37,7 @@ def test_navigation_shows_only_selected_page():
         at.radio(key="page_navigation").set_value(page).run()
         assert not at.exception
         assert [title.value for title in at.title] == [heading]
-        expected = {"توقّع السعر": 3, "استكشاف البيانات": 1}
+        expected = {"توقّع السعر": 4, "استكشاف البيانات": 1}
         assert len(at.selectbox) == expected.get(page, 0)
 
 
@@ -172,3 +172,29 @@ def test_interval_toggle_and_missing_artifact(monkeypatch, tmp_path):
     assert not at.exception and not at.metric and at.warning
     at.checkbox[0].uncheck().run()
     assert not at.exception and at.metric[0].value.startswith("95,000")
+
+
+def test_selector_keeps_last_submitted_model_and_loads_all_five():
+    from pages import inference, prediction
+
+    names = ["SVR", "Linear Regression", "Decision Tree", "Random Forest", "XGBoost"]
+    if any(not (inference.ROOT / "models" / (inference.ESTIMATORS[name] + ".joblib")).exists()
+           for name in names):
+        pytest.skip("Private model artifacts unavailable")
+    at = prediction_page()
+    fill_valid_inputs(at)
+    assert at.selectbox(key="price_estimator").options == names
+    assert at.selectbox(key="price_estimator").value == "SVR"
+    previous = None
+    for name in names:
+        at.selectbox(key="price_estimator").select(name).run()
+        if previous is not None:
+            assert at.session_state["submitted_estimator"] == previous
+        at.button(key="submit_specs").click().run()
+        assert not at.exception and not at.error
+        assert at.session_state["submitted_estimator"] == name
+        assert bool(at.checkbox) == (name == "SVR")
+        raw = inference.predict_price("Toyota", "Corolla", 2020, "petrol",
+                                      estimator=name, on_warning=lambda _: None)
+        assert at.metric[0].value == prediction.display_price(raw)
+        previous = name

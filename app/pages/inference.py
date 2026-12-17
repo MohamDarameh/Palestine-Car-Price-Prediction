@@ -12,9 +12,19 @@ import joblib
 
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / "models" / "tuned_svr.joblib"
-DIGEST = "a1688ecdc8a6bb6fb58afb2d460fda4df37e691247d65a35295d623ad7319c0a"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from src.model_artifacts import PINS
+
+DEFAULT_ESTIMATOR = "SVR"
+ESTIMATORS = {
+    DEFAULT_ESTIMATOR: "tuned_svr",
+    "Linear Regression": "real_training_only_linear_regression",
+    "Decision Tree": "tuned_decision_tree",
+    "Random Forest": "tuned_random_forest",
+    "XGBoost": "tuned_xgboost",
+}
 
 if __package__ == "app.pages":
     from ..demo_catalog import vehicle_catalog
@@ -26,16 +36,20 @@ class CoverageWarning(UserWarning):
     pass
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=len(ESTIMATORS))
 def _verified_pipeline(raw, digest):
     if sha256(raw).hexdigest() != digest:
-        raise ValueError("The SVR artifact does not match the approved version.")
+        raise ValueError("The model artifact does not match the approved version.")
     return joblib.load(BytesIO(raw))
 
 
-def predict_price(make, model, model_year, fuel_type, *, on_warning=None):
+def predict_price(make, model, model_year, fuel_type, *, estimator=DEFAULT_ESTIMATOR, on_warning=None):
     """Use only the verified team artifact and its embedded preprocessing."""
-    pipeline = _verified_pipeline(MODEL.read_bytes(), DIGEST)
+    if estimator not in ESTIMATORS:
+        raise ValueError("Unknown prediction model.")
+    stem = ESTIMATORS[estimator]
+    path = MODEL if estimator == DEFAULT_ESTIMATOR else ROOT / "models" / f"{stem}.joblib"
+    pipeline = _verified_pipeline(path.read_bytes(), PINS[stem])
     return _checked_price(pipeline, make, model, model_year, fuel_type, on_warning)
 
 
@@ -71,6 +85,7 @@ if __name__ == "__main__":
     parser.add_argument("model")
     parser.add_argument("model_year", type=int)
     parser.add_argument("fuel_type")
+    parser.add_argument("--estimator", choices=list(ESTIMATORS), default=DEFAULT_ESTIMATOR)
     args = parser.parse_args()
     try:
         print(predict_price(**vars(args)))
