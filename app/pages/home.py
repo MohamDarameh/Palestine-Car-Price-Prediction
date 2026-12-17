@@ -11,26 +11,26 @@ def open_page(page):
 
 def open_prediction():
     # Callbacks run before the sidebar radio is rendered on the next rerun.
-    open_page("Predict Price")
+    open_page("توقّع السعر")
 
 
 def render():
     page_header(
-        "🚗 Car Price Prediction in Palestine",
-        "Estimate advertised asking prices for used cars in the Palestinian market "
-        "using machine learning.",
+        "🚗 توقّع أسعار السيارات في فلسطين",
+        "نظام لتقدير أسعار العرض للسيارات المستعملة في السوق الفلسطيني "
+        "باستخدام التعلّم الآلي.",
     )
-    with st.container(horizontal_alignment="left"):
+    with st.container(horizontal_alignment="right"):
         st.button(
-            "Estimate Your Car Price", type="primary", key="open_prediction",
+            "قدّر سعر سيارتك", type="primary", key="open_prediction",
             on_click=open_prediction, icon=":material/directions_car:",
         )
-    st.caption("Estimates reflect advertised asking prices and may differ from actual sale prices.")
-    st.subheader("Three simple steps")
+    st.caption("أدخل مواصفات السيارة لتقدير سعر العرض بالشيكل باستخدام نموذج SVR.")
+    st.subheader("ثلاث خطوات بسيطة")
     steps = (
-        ("1 · Choose specifications", "Select the manufacturer, model, model year and fuel type.", ":material/tune:"),
-        ("2 · Request an estimate", "Click Predict Price to validate and submit the specifications.", ":material/touch_app:"),
-        ("3 · View the result", "View the estimated asking price in ILS and your specification summary.", ":material/sell:"),
+        ("١ · اختر المواصفات", "حدّد الشركة والموديل وسنة الصنع ونوع الوقود.", ":material/tune:"),
+        ("٢ · اطلب التقدير", "اضغط «توقّع السعر» للتحقق من المواصفات وإرسالها.", ":material/touch_app:"),
+        ("٣ · شاهد النتيجة", "شاهد التقدير عند جاهزية النموذج، مع ملخص مواصفاتك.", ":material/sell:"),
     )
     with st.container(key="home_steps"):
         columns = st.columns(3)
@@ -38,12 +38,12 @@ def render():
             with columns[index].container(border=True, height="stretch", key=f"card_step_{index}"):
                 st.subheader(title, icon=icon)
                 st.markdown(description)
-    st.subheader("Explore the application")
+    st.subheader("اكتشف بقية التطبيق")
     with st.container(key="home_links"):
         columns = st.columns(2)
         for column, title, description, label, key, icon in (
-            (columns[0], "Data Exploration", "Explore asking prices, fuel types and prices by model year.", "Explore Data", "open_data", ":material/bar_chart:"),
-            (columns[1], "Models & Results", "Compare model errors and review training settings.", "View Models & Results", "open_results", ":material/layers:"),
+            (columns[0], "استكشاف البيانات", "شاهد توزيع أسعار العرض ونوع الوقود والأسعار حسب سنة الصنع.", "استكشف البيانات", "open_data", ":material/bar_chart:"),
+            (columns[1], "الموديلات والنتائج", "قارن أخطاء النماذج واطّلع على إعدادات التدريب.", "اعرض الموديلات والنتائج", "open_results", ":material/layers:"),
         ):
             with column.container(border=True, height="stretch", key=f"card_{key}"):
                 st.subheader(title, icon=icon)

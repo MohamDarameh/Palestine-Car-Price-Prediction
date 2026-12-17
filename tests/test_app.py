@@ -7,19 +7,19 @@ from demo_catalog import MAX_MODEL_YEAR, MIN_MODEL_YEAR
 from paths import APP_DIR
 
 
-pytestmark = pytest.mark.usefixtures("app_training_reference")
+pytestmark = pytest.mark.usefixtures("offline_catalog")
 
 
 def prediction_page():
     at = AppTest.from_file(str(APP_DIR / "app.py")).run()
-    at.radio(key="page_navigation").set_value("Predict Price").run()
+    at.radio(key="page_navigation").set_value("توقّع السعر").run()
     assert not at.exception
     return at
 
 
 def fill_valid_inputs(at):
     at.selectbox(key="vehicle_make").select("Toyota").run()
-    at.selectbox(key="vehicle_model").select("Corolla")
+    at.selectbox(key="vehicle_model").select("Corolla").run()
     at.selectbox(key="vehicle_fuel").select("Petrol")
     at.number_input(key="vehicle_year").set_value(2020)
     at.run()
@@ -28,16 +28,17 @@ def fill_valid_inputs(at):
 def test_navigation_shows_only_selected_page():
     at = AppTest.from_file(str(APP_DIR / "app.py")).run()
     pages = {
-        "Home": "🚗 Car Price Prediction in Palestine",
-        "Data Exploration": "Data Exploration",
-        "Models & Results": "Models & Results",
-        "Predict Price": "🚗 Estimate Your Car Price",
+        "الرئيسية": "🚗 توقّع أسعار السيارات في فلسطين",
+        "استكشاف البيانات": "استكشاف البيانات",
+        "الموديلات والنتائج": "الموديلات والنتائج",
+        "توقّع السعر": "🚗 قدّر سعر سيارتك",
     }
     for page, heading in pages.items():
         at.radio(key="page_navigation").set_value(page).run()
         assert not at.exception
         assert [title.value for title in at.title] == [heading]
-        assert len(at.selectbox) == (3 if page == "Predict Price" else 0)
+        expected = {"توقّع السعر": 3, "استكشاف البيانات": 1}
+        assert len(at.selectbox) == expected.get(page, 0)
 
 
 def test_explicit_choices_and_dependent_model_reset():
@@ -52,7 +53,7 @@ def test_explicit_choices_and_dependent_model_reset():
     assert at.selectbox(key="vehicle_model").value is None
     assert {"Elantra", "Tucson"} <= set(at.selectbox(key="vehicle_model").options)
     at.button(key="submit_specs").click().run()
-    assert any("compatible model" in error.value for error in at.error)
+    assert any("موديل متوافق" in error.value for error in at.error)
     assert at.session_state["submitted_specs"] is None
 
 
@@ -63,7 +64,7 @@ def test_validation_and_last_valid_snapshot_survive_edits_and_navigation(tmp_pat
     at.button(key="submit_specs").click().run()
     assert len(at.error) == 4
     assert at.session_state["submitted_specs"] is None
-    assert any("No estimate was issued" in item.value for item in at.info)
+    assert any("أدخل المواصفات واضغط" in item.value for item in at.markdown)
 
     fill_valid_inputs(at)
     at.button(key="submit_specs").click().run()
@@ -73,22 +74,22 @@ def test_validation_and_last_valid_snapshot_survive_edits_and_navigation(tmp_pat
     }
     assert not at.exception
     assert at.session_state["submitted_specs"] == expected
-    assert any("approved model file is missing" in item.value for item in at.warning)
+    assert any("tuned_svr.joblib" in item.value for item in at.warning)
     assert not at.metric
 
     at.selectbox(key="vehicle_make").select("Hyundai").run()
     at.button(key="submit_specs").click().run()
     assert at.error
     assert at.session_state["submitted_specs"] == expected
-    for page in ("Home", "Data Exploration", "Models & Results", "Predict Price"):
+    for page in ("الرئيسية", "استكشاف البيانات", "الموديلات والنتائج", "توقّع السعر"):
         at.radio(key="page_navigation").set_value(page).run()
         assert not at.exception
         assert at.session_state["submitted_specs"] == expected
     assert any("Corolla" in item.value for item in at.markdown)
 
     at.selectbox(key="vehicle_model").select("Elantra").run()
+    assert at.selectbox(key="vehicle_fuel").value is None
     at.selectbox(key="vehicle_fuel").select("Hybrid").run()
-    at.number_input(key="vehicle_year").set_value(2023).run()
     at.button(key="submit_specs").click().run()
     assert not at.exception
     assert not at.error
@@ -103,7 +104,7 @@ def test_out_of_range_year_is_not_submitted(year):
     at.number_input(key="vehicle_year").set_value(year)
     at.button(key="submit_specs").click().run()
     assert not at.exception
-    assert any("valid model year" in error.value for error in at.error)
+    assert any("سنة صنع صحيحة" in error.value for error in at.error)
     assert at.session_state["submitted_specs"] is None
 
 def test_untrusted_model_is_rejected(tmp_path, monkeypatch):
@@ -121,9 +122,8 @@ def test_svr_app_matches_script_before_rounding(monkeypatch):
     import sys
     from pages import inference
 
-    from src.data.vehicle_reference import REFERENCE_PATH
-    if not inference.MODEL.exists() or not REFERENCE_PATH.exists():
-        pytest.skip("Private tuned SVR or official training reference is unavailable")
+    if not inference.MODEL.exists() or not (inference.ROOT / "data/processed/palestine_cars_model_cleaned_v2.csv").exists():
+        pytest.skip("Private tuned SVR is unavailable")
     from pages import prediction
 
     prices = []
@@ -142,47 +142,33 @@ def test_svr_app_matches_script_before_rounding(monkeypatch):
         [sys.executable, "-m", "app.pages.inference", "Toyota", "Corolla", "2020", "petrol"],
         cwd=inference.ROOT, text=True,
     ))
+    assert at.warning
     assert prices == [expected]
     assert expected == pytest.approx(95002.72374144217, abs=1e-6, rel=0)
-    assert at.metric[0].value == f"{expected:,.0f} ₪"
+    assert at.metric[0].value == "95,000 ₪"
+    assert any("دعم بيانات التدريب" in item.value for item in at.markdown)
 
 
-def test_unsupported_submission_hides_price_but_preserves_last_valid_summary():
+def test_interval_toggle_and_missing_artifact(monkeypatch, tmp_path):
+    from src import conformal
+    from pages import inference
+
+    if not all(p.exists() for p in (
+        conformal.META, conformal.MODEL, inference.MODEL,
+        inference.ROOT / "data/processed/palestine_cars_model_cleaned_v2.csv",
+    )):
+        pytest.skip("Private inference files unavailable")
     at = prediction_page()
     fill_valid_inputs(at)
     at.button(key="submit_specs").click().run()
-    snapshot = dict(at.session_state["submitted_specs"])
-    at.number_input(key="vehicle_year").set_value(2021).run()
-    at.button(key="submit_specs").click().run()
-    assert not at.exception
-    assert any("outside the training range" in item.value for item in at.error)
-    assert not at.metric
-    assert at.session_state["submitted_specs"] == snapshot
-    at.radio(key="page_navigation").set_value("Home").run()
-    at.button(key="open_prediction").click().run()
-    assert at.number_input(key="vehicle_year").value == 2021
-    assert at.session_state["submitted_specs"] == snapshot
-    assert not at.metric
-
-
-def test_unsupported_fuel_does_not_submit_or_show_price():
-    at = prediction_page()
-    fill_valid_inputs(at)
-    at.selectbox(key="vehicle_fuel").select("Electric").run()
-    at.button(key="submit_specs").click().run()
-    assert not at.exception
-    assert any("selected fuel type" in item.value for item in at.error)
-    assert at.session_state["submitted_specs"] is None
-    assert not at.metric
-
-
-def test_demo_fallback_is_labelled_and_cannot_predict(tmp_path, monkeypatch):
-    from src.data import vehicle_reference
-    monkeypatch.setattr(vehicle_reference, "REFERENCE_PATH", tmp_path / "missing.csv")
-    at = prediction_page()
-    assert any("Temporary demo options" in item.value for item in at.caption)
-    fill_valid_inputs(at)
-    at.button(key="submit_specs").click().run()
-    assert not at.exception
-    assert any("Vehicle reference data" in item.value for item in at.error)
-    assert not at.metric
+    assert not at.checkbox[0].value
+    assert at.metric[0].value.startswith("95,000")
+    at.checkbox[0].check().run()
+    assert not at.exception and len(at.metric) == 1
+    assert at.metric[0].value.startswith("88,000")
+    assert any("62,022" in m.value and "114,832" in m.value for m in at.markdown)
+    monkeypatch.setattr(conformal, "META", tmp_path / "missing.json")
+    at.run()
+    assert not at.exception and not at.metric and at.warning
+    at.checkbox[0].uncheck().run()
+    assert not at.exception and at.metric[0].value.startswith("95,000")

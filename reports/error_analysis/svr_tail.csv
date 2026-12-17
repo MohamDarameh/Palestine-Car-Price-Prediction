@@ -1,0 +1,727 @@
+dimension,group,predictor,rows,reliability,mae_ils,rmse_ils,r2,percentage_error_rows,mape_percent,median_ape_percent,median_ae_ils,p90_ae_ils,p95_ae_ils,within_30_percent,within_10_percent,within_20_percent,bias_ils,over_pct,total_ae_ils
+make,Audi,Training-median baseline,3,suppressed,,,,,,,,,,,,,,,
+make,Audi,Tuned Random Forest,3,suppressed,,,,,,,,,,,,,,,
+make,Audi,Tuned SVR,3,suppressed,,,,,,,,,,,,,,,
+make,Audi,Linear Regression,3,suppressed,,,,,,,,,,,,,,,
+make,Audi,Tuned Decision Tree,3,suppressed,,,,,,,,,,,,,,,
+make,Audi,Tuned XGBoost,3,suppressed,,,,,,,,,,,,,,,
+make,BMW,Training-median baseline,12,small,198749.9167,225808.6985,-3.4385,12.0000,70.0382,75.2525,185000.0000,338000.0000,340000.0000,8.3333,0.0000,8.3333,-198749.9167,0.0000,2384999.0000
+make,BMW,Tuned Random Forest,12,small,83367.8466,101479.1734,0.1036,12.0000,37.5887,26.8013,67456.2750,175857.1961,195156.5300,50.0000,8.3333,33.3333,-49313.1209,33.3333,1000414.1594
+make,BMW,Tuned SVR,12,small,92050.5183,106096.3440,0.0202,12.0000,42.7462,35.6195,66890.9119,173234.4269,189727.2750,41.6667,0.0000,16.6667,-47412.4371,33.3333,1104606.2191
+make,BMW,Linear Regression,12,small,100955.3484,119581.6544,-0.2448,12.0000,44.8682,34.6010,92802.7368,189809.7263,205493.1392,41.6667,8.3333,16.6667,-61492.1501,25.0000,1211464.1806
+make,BMW,Tuned Decision Tree,12,small,107166.7083,133054.9792,-0.5410,12.0000,39.1437,36.4279,85000.0000,242000.0000,248825.0000,25.0000,0.0000,8.3333,-74250.1250,33.3333,1286000.5000
+make,BMW,Tuned XGBoost,12,small,81735.7174,94739.9009,0.2187,12.0000,40.0570,35.0014,68402.5781,156487.0219,175592.9531,50.0000,8.3333,33.3333,-34944.8971,33.3333,980828.6094
+make,BYD,Training-median baseline,5,small,71399.8000,79219.8081,-4.3282,5.0000,51.9813,47.8261,55000.0000,106000.0000,123000.0000,0.0000,0.0000,0.0000,-71399.8000,0.0000,356999.0000
+make,BYD,Tuned Random Forest,5,small,48316.6357,48707.2238,-1.0142,5.0000,37.7728,38.1115,46762.5229,54934.2029,57636.6538,0.0000,0.0000,0.0000,24180.9938,80.0000,241583.1784
+make,BYD,Tuned SVR,5,small,51894.7317,53942.2638,-1.4704,5.0000,39.3623,40.2076,45032.5671,68313.2899,74564.9124,0.0000,0.0000,0.0000,19568.1178,80.0000,259473.6586
+make,BYD,Linear Regression,5,small,38651.2790,56201.5742,-1.6817,5.0000,24.8178,17.2202,19286.6038,80591.4429,100378.7451,80.0000,0.0000,80.0000,-9415.1398,80.0000,193256.3952
+make,BYD,Tuned Decision Tree,5,small,55500.2000,55532.6228,-1.6182,5.0000,44.6532,48.2609,55500.0000,57300.4000,57900.2000,20.0000,0.0000,0.0000,34500.2000,80.0000,277501.0000
+make,BYD,Tuned XGBoost,5,small,71664.0781,72177.5947,-3.4230,5.0000,57.5847,57.4681,68375.4375,80844.9000,84764.2781,0.0000,0.0000,0.0000,44313.9031,80.0000,358320.3906
+make,Chevrolet,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,Chevrolet,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,Chevrolet,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,Chevrolet,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,Chevrolet,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,Chevrolet,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Fiat,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,Fiat,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,Fiat,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,Fiat,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,Fiat,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,Fiat,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Ford,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+make,Ford,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+make,Ford,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+make,Ford,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+make,Ford,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+make,Ford,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+make,Forthing,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,Forthing,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,Forthing,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,Forthing,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,Forthing,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,Forthing,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Honda,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,Honda,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,Honda,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,Honda,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,Honda,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,Honda,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Isuzu,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+make,Isuzu,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+make,Isuzu,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+make,Isuzu,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+make,Isuzu,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+make,Isuzu,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+make,Jeep,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+make,Jeep,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+make,Jeep,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+make,Jeep,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+make,Jeep,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+make,Jeep,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+make,Kia,Training-median baseline,6,small,87740.8333,115309.9143,-0.0547,6.0000,426.8799,170.0000,54722.5000,171000.0000,210500.0000,0.0000,0.0000,0.0000,-26259.1667,66.6667,526445.0000
+make,Kia,Tuned Random Forest,6,small,104275.9747,120265.7101,-0.1473,6.0000,772.2615,527.1360,94373.0704,174640.2944,175325.5316,16.6667,0.0000,0.0000,32056.2487,66.6667,625655.8481
+make,Kia,Tuned SVR,6,small,91444.0699,113298.6953,-0.0182,6.0000,658.9510,196.7789,51129.1570,179693.6299,200304.1684,0.0000,0.0000,0.0000,-272.7926,66.6667,548664.4192
+make,Kia,Linear Regression,6,small,92924.8333,114179.4333,-0.0341,6.0000,672.3299,232.0825,54378.7973,181288.9204,200049.8833,0.0000,0.0000,0.0000,3401.7983,66.6667,557548.9996
+make,Kia,Tuned Decision Tree,6,small,81574.0833,100231.7930,0.2031,6.0000,675.9659,215.0000,48499.7500,161472.5000,170736.2500,16.6667,0.0000,16.6667,14240.7500,66.6667,489444.5000
+make,Kia,Tuned XGBoost,6,small,111910.4583,130206.6189,-0.3448,6.0000,753.8323,533.3379,93614.5234,194420.0586,204320.5020,0.0000,0.0000,0.0000,22760.1276,66.6667,671462.7500
+make,Land Rover,Training-median baseline,4,suppressed,,,,,,,,,,,,,,,
+make,Land Rover,Tuned Random Forest,4,suppressed,,,,,,,,,,,,,,,
+make,Land Rover,Tuned SVR,4,suppressed,,,,,,,,,,,,,,,
+make,Land Rover,Linear Regression,4,suppressed,,,,,,,,,,,,,,,
+make,Land Rover,Tuned Decision Tree,4,suppressed,,,,,,,,,,,,,,,
+make,Land Rover,Tuned XGBoost,4,suppressed,,,,,,,,,,,,,,,
+make,MG,Training-median baseline,6,small,43499.6667,45703.4280,-9.6256,6.0000,40.9966,42.8566,44999.0000,58000.0000,63500.0000,0.0000,0.0000,0.0000,-43499.6667,0.0000,260998.0000
+make,MG,Tuned Random Forest,6,small,45358.2550,49037.7909,-11.2326,6.0000,46.5551,47.8840,50190.4586,63597.3307,64108.1224,33.3333,0.0000,16.6667,45358.2550,100.0000,272149.5298
+make,MG,Tuned SVR,6,small,77360.3041,80395.6225,-31.8791,6.0000,78.4775,64.6400,68647.4359,106677.2050,108436.8400,0.0000,0.0000,0.0000,77360.3041,100.0000,464161.8249
+make,MG,Linear Regression,6,small,74770.6004,76776.8360,-28.9858,6.0000,75.5201,73.5552,77232.2554,93732.7054,94718.4386,0.0000,0.0000,0.0000,74770.6004,100.0000,448623.6022
+make,MG,Tuned Decision Tree,6,small,20416.8333,21833.7277,-1.4250,6.0000,20.7357,20.5854,20750.0000,28500.0000,28750.0000,66.6667,16.6667,50.0000,1250.1667,50.0000,122501.0000
+make,MG,Tuned XGBoost,6,small,66462.5312,73689.8446,-26.6230,6.0000,68.3165,56.2572,63914.9688,104885.2109,110284.4336,16.6667,0.0000,0.0000,66462.5312,100.0000,398775.1875
+make,Mercedes-Benz,Training-median baseline,14,small,133357.0000,177860.4573,-1.0869,14.0000,62.2467,64.2236,82499.5000,322000.0000,377000.0000,14.2857,7.1429,7.1429,-128357.0000,14.2857,1866998.0000
+make,Mercedes-Benz,Tuned Random Forest,14,small,68210.2013,87418.0878,0.4959,14.0000,44.2988,38.6242,51185.1825,126764.4338,170126.8956,28.5714,0.0000,21.4286,-13173.9400,57.1429,954942.8187
+make,Mercedes-Benz,Tuned SVR,14,small,66026.9958,73466.2123,0.6440,14.0000,48.2042,40.7563,50481.9580,119007.3021,127779.3212,21.4286,0.0000,7.1429,-8226.6650,57.1429,924377.9411
+make,Mercedes-Benz,Linear Regression,14,small,75049.2459,84693.2641,0.5268,14.0000,59.1546,46.8587,66130.0943,128285.2153,141011.6789,28.5714,0.0000,21.4286,-9825.5291,57.1429,1050689.4423
+make,Mercedes-Benz,Tuned Decision Tree,14,small,65585.8571,83389.6062,0.5413,14.0000,46.2461,44.0190,45000.5000,102570.0000,153815.0000,35.7143,7.1429,28.5714,-12871.2857,50.0000,918202.0000
+make,Mercedes-Benz,Tuned XGBoost,14,small,67075.2134,81614.7268,0.5606,14.0000,45.5325,41.5981,54520.0312,121146.7875,153338.7719,35.7143,0.0000,21.4286,-9374.4735,57.1429,939052.9883
+make,Mitsubishi,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,Mitsubishi,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,Mitsubishi,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,Mitsubishi,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,Mitsubishi,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,Mitsubishi,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Nissan,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,Nissan,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,Nissan,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,Nissan,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,Nissan,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,Nissan,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Peugeot,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+make,Peugeot,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+make,Peugeot,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+make,Peugeot,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+make,Peugeot,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+make,Peugeot,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+make,Renault,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,Renault,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,Renault,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,Renault,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,Renault,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,Renault,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Rover,Training-median baseline,3,suppressed,,,,,,,,,,,,,,,
+make,Rover,Tuned Random Forest,3,suppressed,,,,,,,,,,,,,,,
+make,Rover,Tuned SVR,3,suppressed,,,,,,,,,,,,,,,
+make,Rover,Linear Regression,3,suppressed,,,,,,,,,,,,,,,
+make,Rover,Tuned Decision Tree,3,suppressed,,,,,,,,,,,,,,,
+make,Rover,Tuned XGBoost,3,suppressed,,,,,,,,,,,,,,,
+make,Seres,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,Seres,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,Seres,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,Seres,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,Seres,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,Seres,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Skoda,Training-median baseline,6,small,58750.0000,68744.9028,-0.3209,6.0000,210.4839,48.9130,51800.0000,94500.0000,114250.0000,0.0000,0.0000,0.0000,-33883.3333,33.3333,352500.0000
+make,Skoda,Tuned Random Forest,6,small,46748.7854,47068.1843,0.3808,6.0000,199.6785,47.5429,48248.8628,52272.4106,53176.7275,16.6667,0.0000,16.6667,16185.1522,66.6667,280492.7126
+make,Skoda,Tuned SVR,6,small,44852.8318,45047.4990,0.4328,6.0000,202.1865,42.4297,42650.9842,50576.0753,51321.5496,16.6667,0.0000,0.0000,14683.5210,66.6667,269116.9909
+make,Skoda,Linear Regression,6,small,46923.1356,47354.6095,0.3732,6.0000,219.8904,40.6617,47417.0024,54008.1234,55362.9221,16.6667,0.0000,0.0000,15311.8007,66.6667,281538.8138
+make,Skoda,Tuned Decision Tree,6,small,58700.0000,60444.7682,-0.0212,6.0000,211.6904,58.2707,55000.0000,75550.0000,80775.0000,0.0000,0.0000,0.0000,12033.3333,66.6667,352200.0000
+make,Skoda,Tuned XGBoost,6,small,43389.2539,45308.3647,0.4262,6.0000,205.6092,46.9721,48775.4375,52358.3906,52633.1191,16.6667,16.6667,16.6667,21094.2708,66.6667,260335.5234
+make,SsangYong,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+make,SsangYong,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+make,SsangYong,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+make,SsangYong,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+make,SsangYong,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+make,SsangYong,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+make,Toyota,Training-median baseline,4,suppressed,,,,,,,,,,,,,,,
+make,Toyota,Tuned Random Forest,4,suppressed,,,,,,,,,,,,,,,
+make,Toyota,Tuned SVR,4,suppressed,,,,,,,,,,,,,,,
+make,Toyota,Linear Regression,4,suppressed,,,,,,,,,,,,,,,
+make,Toyota,Tuned Decision Tree,4,suppressed,,,,,,,,,,,,,,,
+make,Toyota,Tuned XGBoost,4,suppressed,,,,,,,,,,,,,,,
+make,Volkswagen,Training-median baseline,8,small,78105.7500,99283.7372,-0.7261,8.0000,175.8572,50.8361,54923.0000,176000.0000,183000.0000,12.5000,0.0000,12.5000,-64394.2500,12.5000,624846.0000
+make,Volkswagen,Tuned Random Forest,8,small,47726.9217,51729.0804,0.5314,8.0000,222.3947,35.2835,45048.8318,75521.4460,77327.0039,37.5000,0.0000,12.5000,-24372.1407,25.0000,381815.3735
+make,Volkswagen,Tuned SVR,8,small,57393.3715,60844.1178,0.3517,8.0000,292.3939,44.1687,51486.2652,78272.6275,91810.0079,25.0000,0.0000,12.5000,-20931.1773,25.0000,459146.9721
+make,Volkswagen,Linear Regression,8,small,59070.7733,64579.8787,0.2697,8.0000,326.9694,41.7220,53732.5556,84839.5973,102095.9252,37.5000,0.0000,12.5000,-15606.1468,25.0000,472566.1865
+make,Volkswagen,Tuned Decision Tree,8,small,43105.8125,49993.1298,0.5623,8.0000,173.0130,34.0526,52798.0000,65450.1500,65975.3250,50.0000,25.0000,37.5000,-27956.8125,12.5000,344846.5000
+make,Volkswagen,Tuned XGBoost,8,small,42293.8660,51582.4340,0.5341,8.0000,279.1386,36.4905,38765.5078,79553.2451,91419.8413,37.5000,25.0000,25.0000,-6776.1277,37.5000,338350.9277
+fuel_type,diesel,Training-median baseline,32,descriptive,115236.1250,152367.2685,-0.6831,32.0000,112.7842,72.7273,80000.0000,237500.0000,301500.0000,9.3750,3.1250,9.3750,-97070.1250,28.1250,3687556.0000
+fuel_type,diesel,Tuned Random Forest,32,descriptive,73782.5021,95065.1462,0.3448,32.0000,132.0411,49.5341,48767.3104,141951.0071,198592.4337,34.3750,3.1250,25.0000,-16955.6932,53.1250,2361040.0681
+fuel_type,diesel,Tuned SVR,32,descriptive,73776.3507,88759.4440,0.4288,32.0000,130.0212,43.4100,53189.4250,136074.4600,147745.3213,25.0000,0.0000,6.2500,-735.6863,59.3750,2360843.2213
+fuel_type,diesel,Linear Regression,32,descriptive,75090.5870,96613.7535,0.3233,32.0000,149.9254,42.5901,53713.0828,158401.6242,194132.4347,31.2500,9.3750,21.8750,-4760.3434,56.2500,2402898.7846
+fuel_type,diesel,Tuned Decision Tree,32,descriptive,76391.3438,93530.7009,0.3658,32.0000,108.7298,52.4747,60750.0000,144900.1000,191921.8500,21.8750,3.1250,12.5000,-26719.2188,46.8750,2444523.0000
+fuel_type,diesel,Tuned XGBoost,32,descriptive,76912.8563,96758.6193,0.3212,32.0000,138.4605,47.2509,56261.4609,146833.4281,186121.5656,25.0000,9.3750,18.7500,281.5886,62.5000,2461211.4004
+fuel_type,electric,Training-median baseline,4,suppressed,,,,,,,,,,,,,,,
+fuel_type,electric,Tuned Random Forest,4,suppressed,,,,,,,,,,,,,,,
+fuel_type,electric,Tuned SVR,4,suppressed,,,,,,,,,,,,,,,
+fuel_type,electric,Linear Regression,4,suppressed,,,,,,,,,,,,,,,
+fuel_type,electric,Tuned Decision Tree,4,suppressed,,,,,,,,,,,,,,,
+fuel_type,electric,Tuned XGBoost,4,suppressed,,,,,,,,,,,,,,,
+fuel_type,hybrid,Training-median baseline,14,small,70317.3571,92342.5525,-0.8473,14.0000,115.0789,47.1271,53222.5000,118700.0000,183750.0000,0.0000,0.0000,0.0000,-62539.5000,7.1429,984443.0000
+fuel_type,hybrid,Tuned Random Forest,14,small,50573.5023,59002.2882,0.2458,14.0000,217.0052,39.3873,44822.7712,79278.5716,104509.3136,28.5714,7.1429,21.4286,47069.0976,92.8571,708029.0325
+fuel_type,hybrid,Tuned SVR,14,small,70012.7105,76214.8091,-0.2584,14.0000,232.0448,48.5735,53124.9101,108693.1084,120093.1024,14.2857,0.0000,7.1429,62535.1333,92.8571,980177.9475
+fuel_type,hybrid,Linear Regression,14,small,63829.2789,75852.9099,-0.2465,14.0000,230.5136,46.0754,60709.9533,118205.4327,132585.1751,35.7143,0.0000,35.7143,45748.6796,92.8571,893609.9047
+fuel_type,hybrid,Tuned Decision Tree,14,small,55281.9286,72134.2518,-0.1273,14.0000,222.3477,40.2224,47500.0000,117611.5000,155039.2500,35.7143,7.1429,35.7143,45496.2143,78.5714,773947.0000
+fuel_type,hybrid,Tuned XGBoost,14,small,72154.2288,79397.6367,-0.3657,14.0000,230.0978,59.5764,67587.2656,115504.6500,122094.0266,21.4286,7.1429,14.2857,68736.9208,92.8571,1010159.2031
+fuel_type,petrol,Training-median baseline,31,descriptive,83319.3548,114020.8950,-0.6324,31.0000,117.0226,55.5556,60000.0000,210000.0000,250000.0000,16.1290,3.2258,9.6774,-70968.0000,19.3548,2582900.0000
+fuel_type,petrol,Tuned Random Forest,31,descriptive,61340.3963,75474.0447,0.2848,31.0000,125.7289,42.0905,50463.7768,105812.6703,144536.3478,25.8065,0.0000,6.4516,-30744.9729,35.4839,1901552.2841
+fuel_type,petrol,Tuned SVR,31,descriptive,70029.2951,80358.7719,0.1892,31.0000,155.5130,50.3506,54235.8807,115438.0000,154869.8066,9.6774,0.0000,0.0000,-15475.6424,45.1613,2170908.1477
+fuel_type,petrol,Linear Regression,31,descriptive,75094.3210,90917.4342,-0.0379,31.0000,174.2354,48.2467,59356.6882,122101.5210,206993.1392,19.3548,0.0000,3.2258,-10552.2826,45.1613,2327923.9510
+fuel_type,petrol,Tuned Decision Tree,31,descriptive,66245.3226,85215.4617,0.0882,31.0000,116.7481,51.1542,52100.0000,110100.0000,180250.0000,22.5806,6.4516,12.9032,-38361.5806,32.2581,2053605.0000
+fuel_type,petrol,Tuned XGBoost,31,descriptive,62595.2588,74665.1230,0.3000,31.0000,147.5980,46.3123,52930.0781,104884.0156,135866.4644,25.8065,6.4516,9.6774,-14824.3704,45.1613,1940453.0225
+fuel_type,plug_in_hybrid,Training-median baseline,7,small,186571.1429,235082.2744,-1.2944,7.0000,79.6867,85.0000,89999.0000,352000.0000,361000.0000,0.0000,0.0000,0.0000,-176571.1429,14.2857,1305998.0000
+fuel_type,plug_in_hybrid,Tuned Random Forest,7,small,81880.4585,93602.0908,0.6363,7.0000,123.9132,30.9158,62575.7474,143058.7309,157605.3857,42.8571,0.0000,28.5714,8930.3828,57.1429,573163.2094
+fuel_type,plug_in_hybrid,Tuned SVR,7,small,88470.1909,99092.4888,0.5923,7.0000,125.3303,36.5871,59605.7635,155422.2210,162264.7907,28.5714,0.0000,28.5714,8724.0527,57.1429,619291.3366
+fuel_type,plug_in_hybrid,Linear Regression,7,small,112449.3257,119841.8059,0.4037,7.0000,143.3055,51.2383,99538.0586,173780.4898,176496.5993,28.5714,0.0000,14.2857,13622.9361,57.1429,787145.2798
+fuel_type,plug_in_hybrid,Tuned Decision Tree,7,small,102785.8571,131567.9211,0.2813,7.0000,142.4368,27.6193,69000.0000,221700.0000,237600.0000,57.1429,14.2857,14.2857,-15071.2857,42.8571,719501.0000
+fuel_type,plug_in_hybrid,Tuned XGBoost,7,small,71934.6317,79776.1508,0.7358,7.0000,109.5335,32.4911,62188.3594,106157.9188,128682.5844,42.8571,0.0000,42.8571,15153.6138,57.1429,503542.4219
+dataset_source,Cars4Sale.ps,Training-median baseline,22,small,101813.5000,124229.7201,-1.5507,22.0000,99.0711,57.7275,74499.5000,214500.0000,248250.0000,4.5455,0.0000,0.0000,-96863.9545,4.5455,2239897.0000
+dataset_source,Cars4Sale.ps,Tuned Random Forest,22,small,57887.5893,70123.0378,0.1873,22.0000,149.2610,39.1178,44972.1025,110390.7426,138260.7085,31.8182,9.0909,27.2727,6159.1872,68.1818,1273526.9654
+dataset_source,Cars4Sale.ps,Tuned SVR,22,small,73634.4025,86231.8377,-0.2290,22.0000,158.8641,38.8437,53344.3684,135644.9453,154847.4603,22.7273,0.0000,4.5455,19766.5019,68.1818,1619956.8549
+dataset_source,Cars4Sale.ps,Linear Regression,22,small,64209.7476,83327.0874,-0.1476,22.0000,155.0006,27.7574,43084.9422,142046.7145,146356.5349,50.0000,9.0909,36.3636,5953.6804,63.6364,1412614.4476
+dataset_source,Cars4Sale.ps,Tuned Decision Tree,22,small,73677.5227,89098.0423,-0.3121,22.0000,157.3117,46.0643,55500.5000,144794.5000,178250.0000,18.1818,4.5455,13.6364,-7227.6591,59.0909,1620905.5000
+dataset_source,Cars4Sale.ps,Tuned XGBoost,22,small,77255.9217,89002.0363,-0.3092,22.0000,159.7198,53.2682,67848.3281,132167.4656,146795.0844,22.7273,9.0909,13.6364,26091.3433,68.1818,1699630.2764
+dataset_source,previous_local,Training-median baseline,66,descriptive,103168.1818,145628.2153,-0.5409,66.0000,115.5674,60.2632,55000.0000,280000.0000,340000.0000,10.6061,3.0303,9.0909,-86283.2727,25.7576,6809100.0000
+dataset_source,previous_local,Tuned Random Forest,66,descriptive,70652.2809,88822.0751,0.4268,66.0000,144.2875,47.3838,52581.9000,140254.5543,179559.8525,30.3030,0.0000,15.1515,-14994.0190,48.4848,4663050.5367
+dataset_source,previous_local,Tuned SVR,66,descriptive,76044.2805,88937.2650,0.4253,66.0000,160.1771,50.3654,56924.6539,138785.5362,167103.6065,15.1515,0.0000,6.0606,-1475.6583,56.0606,5018922.5113
+dataset_source,previous_local,Linear Regression,66,descriptive,82868.9248,99925.4360,0.2745,66.0000,177.8827,54.0315,63956.6911,172511.4632,211260.4197,19.6970,1.5152,10.6061,-1244.8314,56.0606,5469349.0377
+dataset_source,previous_local,Tuned Decision Tree,66,descriptive,71595.0076,93082.0354,0.3705,66.0000,127.2024,52.1111,53250.0000,161500.0000,211375.0000,31.8182,6.0606,18.1818,-22184.3561,42.4242,4725270.5000
+dataset_source,previous_local,Tuned XGBoost,66,descriptive,70562.2535,87249.6452,0.4469,66.0000,156.3526,46.6817,54522.5859,142474.8359,171487.6172,27.2727,6.0606,18.1818,-1211.8457,57.5758,4657108.7324
+vehicle,Audi / Q5,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q5,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q5,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q5,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q5,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q5,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q8,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q8,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q8,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q8,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q8,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / Q8,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / TT,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / TT,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / TT,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / TT,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / TT,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Audi / TT,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2 Series,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2 Series,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2 Series,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2 Series,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2 Series,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2 Series,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2er-series,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2er-series,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2er-series,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2er-series,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2er-series,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 2er-series,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 330e,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 330e,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 330e,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 330e,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 330e,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 330e,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 4 Series,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 4 Series,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 4 Series,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 4 Series,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 4 Series,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 4 Series,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 5er-series,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 5er-series,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 5er-series,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 5er-series,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 5er-series,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / 5er-series,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X3,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X3,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X3,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X3,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X3,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X3,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X4,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X4,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X4,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X4,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X4,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X4,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X5,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X5,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X5,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X5,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X5,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X5,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X7,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X7,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X7,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X7,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X7,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / X7,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / x-series,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / x-series,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / x-series,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / x-series,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / x-series,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BMW / x-series,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,BYD / Seal,Training-median baseline,5,small,71399.8000,79219.8081,-4.3282,5.0000,51.9813,47.8261,55000.0000,106000.0000,123000.0000,0.0000,0.0000,0.0000,-71399.8000,0.0000,356999.0000
+vehicle,BYD / Seal,Tuned Random Forest,5,small,48316.6357,48707.2238,-1.0142,5.0000,37.7728,38.1115,46762.5229,54934.2029,57636.6538,0.0000,0.0000,0.0000,24180.9938,80.0000,241583.1784
+vehicle,BYD / Seal,Tuned SVR,5,small,51894.7317,53942.2638,-1.4704,5.0000,39.3623,40.2076,45032.5671,68313.2899,74564.9124,0.0000,0.0000,0.0000,19568.1178,80.0000,259473.6586
+vehicle,BYD / Seal,Linear Regression,5,small,38651.2790,56201.5742,-1.6817,5.0000,24.8178,17.2202,19286.6038,80591.4429,100378.7451,80.0000,0.0000,80.0000,-9415.1398,80.0000,193256.3952
+vehicle,BYD / Seal,Tuned Decision Tree,5,small,55500.2000,55532.6228,-1.6182,5.0000,44.6532,48.2609,55500.0000,57300.4000,57900.2000,20.0000,0.0000,0.0000,34500.2000,80.0000,277501.0000
+vehicle,BYD / Seal,Tuned XGBoost,5,small,71664.0781,72177.5947,-3.4230,5.0000,57.5847,57.4681,68375.4375,80844.9000,84764.2781,0.0000,0.0000,0.0000,44313.9031,80.0000,358320.3906
+vehicle,Chevrolet / Spark,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Chevrolet / Spark,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Chevrolet / Spark,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Chevrolet / Spark,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Chevrolet / Spark,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Chevrolet / Spark,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Fiat / Doblo,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Fiat / Doblo,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Fiat / Doblo,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Fiat / Doblo,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Fiat / Doblo,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Fiat / Doblo,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Connect,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Connect,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Connect,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Connect,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Connect,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Connect,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Explorer,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Explorer,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Explorer,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Explorer,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Explorer,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Ford / Explorer,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Forthing / S7,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Forthing / S7,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Forthing / S7,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Forthing / S7,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Forthing / S7,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Forthing / S7,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Honda / Civic,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Honda / Civic,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Honda / Civic,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Honda / Civic,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Honda / Civic,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Honda / Civic,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Isuzu / D-Max,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Isuzu / D-Max,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Isuzu / D-Max,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Isuzu / D-Max,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Isuzu / D-Max,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Isuzu / D-Max,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Grand Cherokee,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Grand Cherokee,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Grand Cherokee,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Grand Cherokee,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Grand Cherokee,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Grand Cherokee,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Wrangler,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Wrangler,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Wrangler,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Wrangler,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Wrangler,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Jeep / Wrangler,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / K5,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / K5,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / K5,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / K5,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / K5,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / K5,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sorento,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sorento,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sorento,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sorento,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sorento,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sorento,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sportage,Training-median baseline,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sportage,Tuned Random Forest,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sportage,Tuned SVR,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sportage,Linear Regression,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sportage,Tuned Decision Tree,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / Sportage,Tuned XGBoost,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / ev9,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / ev9,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / ev9,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / ev9,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / ev9,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Kia / ev9,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Defender,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Defender,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Defender,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Defender,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Defender,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Defender,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Discovery,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Discovery,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Discovery,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Discovery,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Discovery,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Discovery,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Range Rover,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Range Rover,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Range Rover,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Range Rover,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Range Rover,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Land Rover / Range Rover,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG 3,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG 3,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG 3,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG 3,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG 3,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG 3,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG eHS,Training-median baseline,3,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG eHS,Tuned Random Forest,3,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG eHS,Tuned SVR,3,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG eHS,Linear Regression,3,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG eHS,Tuned Decision Tree,3,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / MG eHS,Tuned XGBoost,3,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / ehs,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / ehs,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / ehs,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / ehs,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / ehs,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,MG / ehs,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E 200,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E 200,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E 200,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E 200,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E 200,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E 200,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E-Class,Training-median baseline,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E-Class,Tuned Random Forest,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E-Class,Tuned SVR,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E-Class,Linear Regression,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E-Class,Tuned Decision Tree,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / E-Class,Tuned XGBoost,3,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GL-Class,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GL-Class,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GL-Class,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GL-Class,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GL-Class,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GL-Class,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLC,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLC,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLC,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLC,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLC,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLC,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLE,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLE,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLE,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLE,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLE,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLE,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLS,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLS,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLS,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLS,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLS,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / GLS,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / M-Class,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / M-Class,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / M-Class,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / M-Class,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / M-Class,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / M-Class,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / S-Class,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / S-Class,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / S-Class,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / S-Class,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / S-Class,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / S-Class,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / SE,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / SE,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / SE,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / SE,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / SE,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mercedes-Benz / SE,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mitsubishi / Attrage,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mitsubishi / Attrage,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mitsubishi / Attrage,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mitsubishi / Attrage,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mitsubishi / Attrage,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Mitsubishi / Attrage,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Nissan / Terrano,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Nissan / Terrano,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Nissan / Terrano,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Nissan / Terrano,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Nissan / Terrano,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Nissan / Terrano,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 206,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 206,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 206,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 206,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 206,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 206,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 406,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 406,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 406,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 406,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 406,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Peugeot / 406,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Renault / Megane,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Renault / Megane,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Renault / Megane,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Renault / Megane,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Renault / Megane,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Renault / Megane,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / range-rover-sport,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / range-rover-sport,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / range-rover-sport,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / range-rover-sport,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / range-rover-sport,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / range-rover-sport,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / villar,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / villar,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / villar,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / villar,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / villar,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / villar,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / vogue,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / vogue,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / vogue,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / vogue,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / vogue,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Rover / vogue,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Seres / Seres 3,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Seres / Seres 3,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Seres / Seres 3,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Seres / Seres 3,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Seres / Seres 3,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Seres / Seres 3,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Fabia,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Fabia,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Fabia,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Fabia,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Fabia,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Fabia,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Kodiaq,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Kodiaq,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Kodiaq,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Kodiaq,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Kodiaq,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Kodiaq,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Octavia,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Octavia,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Octavia,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Octavia,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Octavia,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Octavia,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Superb,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Superb,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Superb,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Superb,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Superb,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / Superb,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / kodiak,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / kodiak,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / kodiak,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / kodiak,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / kodiak,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Skoda / kodiak,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,SsangYong / Rexton,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,SsangYong / Rexton,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,SsangYong / Rexton,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,SsangYong / Rexton,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,SsangYong / Rexton,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,SsangYong / Rexton,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / C-HR,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / C-HR,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / C-HR,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / C-HR,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / C-HR,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / C-HR,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / Land Cruiser,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / Land Cruiser,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / Land Cruiser,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / Land Cruiser,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / Land Cruiser,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / Land Cruiser,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / RAV4,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / RAV4,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / RAV4,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / RAV4,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / RAV4,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Toyota / RAV4,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf GTI,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf GTI,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf GTI,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf GTI,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf GTI,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf GTI,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf R,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf R,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf R,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf R,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf R,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Golf R,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / LT,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / LT,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / LT,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / LT,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / LT,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / LT,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / T-Roc,Training-median baseline,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / T-Roc,Tuned Random Forest,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / T-Roc,Tuned SVR,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / T-Roc,Linear Regression,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / T-Roc,Tuned Decision Tree,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / T-Roc,Tuned XGBoost,1,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Touareg,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Touareg,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Touareg,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Touareg,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Touareg,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+vehicle,Volkswagen / Touareg,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+coverage,exact,Training-median baseline,19,small,114236.7368,153683.3659,-0.5719,19.0000,176.7796,73.9130,70000.0000,240000.0000,343000.0000,5.2632,0.0000,0.0000,-92699.8947,26.3158,2170498.0000
+coverage,exact,Tuned Random Forest,19,small,59232.9221,67121.7055,0.7002,19.0000,185.8568,41.1251,50463.7768,83127.5298,117175.1246,36.8421,0.0000,15.7895,3846.1519,52.6316,1125425.5205
+coverage,exact,Tuned SVR,19,small,52334.5549,53574.9498,0.8090,19.0000,151.5788,42.1766,48022.4333,73122.0263,73320.8073,31.5789,0.0000,15.7895,-3038.2857,52.6316,994356.5434
+coverage,exact,Linear Regression,19,small,54778.5453,57985.5042,0.7762,19.0000,156.5027,37.3927,49758.2586,71486.4207,90556.7034,36.8421,0.0000,15.7895,-2765.8003,52.6316,1040792.3604
+coverage,exact,Tuned Decision Tree,19,small,57194.8158,63405.4501,0.7324,19.0000,156.3600,46.9565,48000.0000,86000.0000,95500.0000,31.5789,5.2632,15.7895,-4489.3947,52.6316,1086701.5000
+coverage,exact,Tuned XGBoost,19,small,57265.6832,66392.2887,0.7066,19.0000,186.6232,43.9511,51808.9336,82626.5656,97719.1500,31.5789,10.5263,21.0526,9030.5796,57.8947,1088047.9805
+coverage,known pair only,Training-median baseline,38,descriptive,96879.0000,134914.8845,-0.6049,38.0000,118.3944,58.7624,55000.0000,247500.0000,280500.0000,13.1579,2.6316,13.1579,-82829.1579,18.4211,3681402.0000
+coverage,known pair only,Tuned Random Forest,38,descriptive,65919.1824,86756.8327,0.3363,38.0000,185.1687,38.0026,47656.9227,128473.7884,180760.5786,34.2105,5.2632,23.6842,-264.5703,57.8947,2504928.9299
+coverage,known pair only,Tuned SVR,38,descriptive,78606.4904,93421.5205,0.2305,38.0000,220.0939,43.5744,53344.3684,142750.1770,157719.0069,18.4211,0.0000,5.2632,16839.6463,65.7895,2987046.6370
+coverage,known pair only,Linear Regression,38,descriptive,82018.9918,106026.4350,0.0088,38.0000,249.5590,44.2955,54839.8194,172875.1199,218670.9903,34.2105,7.8947,26.3158,13044.2170,63.1579,3116721.6903
+coverage,known pair only,Tuned Decision Tree,38,descriptive,73386.0789,96379.0106,0.1810,38.0000,172.4651,49.7082,55750.5000,190536.9000,205675.0000,23.6842,7.8947,15.7895,-11928.3684,50.0000,2788671.0000
+coverage,known pair only,Tuned XGBoost,38,descriptive,72478.2713,89970.9665,0.2863,38.0000,203.0102,54.0699,64059.5703,138039.8688,158553.1695,31.5789,7.8947,21.0526,16121.0367,63.1579,2754174.3096
+coverage,unseen pair,Training-median baseline,31,descriptive,103132.1613,138982.0887,-0.8462,31.0000,62.8779,59.9997,60000.0000,250000.0000,305000.0000,6.4516,3.2258,3.2258,-94093.4516,19.3548,3197097.0000
+coverage,unseen pair,Tuned Random Forest,31,descriptive,74394.2920,91097.1740,0.2068,31.0000,72.2267,51.1607,54471.2776,142375.1203,178833.6494,22.5806,0.0000,12.9032,-29584.7210,48.3871,2306223.0517
+coverage,unseen pair,Tuned SVR,31,descriptive,85725.0383,98284.7110,0.0767,31.0000,91.0688,51.9322,63744.7805,161092.3452,191227.2750,6.4516,0.0000,0.0000,-7893.8561,54.8387,2657476.1858
+coverage,unseen pair,Linear Regression,31,descriptive,87885.4656,101712.1107,0.0112,31.0000,86.8863,57.0867,74078.9334,174863.9160,205401.9927,12.9032,0.0000,6.4516,-12719.6111,54.8387,2724449.4347
+coverage,unseen pair,Tuned Decision Tree,31,descriptive,79703.3387,101142.5320,0.0222,31.0000,75.2162,50.6250,65000.0000,177500.0000,197500.0000,32.2581,3.2258,19.3548,-34987.0806,38.7097,2470803.5000
+coverage,unseen pair,Tuned XGBoost,31,descriptive,81113.4425,95940.6378,0.1202,31.0000,82.9962,47.4506,68900.9531,143832.4531,177092.9531,16.1290,3.2258,9.6774,-9359.7636,58.0645,2514516.7188
+exact_count,0,Training-median baseline,69,descriptive,99688.3913,136757.1443,-0.7037,69.0000,93.4522,58.9041,55000.0000,253000.0000,308000.0000,10.1449,2.8986,8.6957,-87889.9275,18.8406,6878499.0000
+exact_count,0,Tuned Random Forest,69,descriptive,69726.8403,88733.1101,0.2828,69.0000,134.4266,40.9087,49263.4315,140233.8362,179398.2255,28.9855,2.8986,18.8406,-13437.3916,53.6232,4811151.9817
+exact_count,0,Tuned SVR,69,descriptive,81804.6786,95637.0309,0.1668,69.0000,162.1261,50.3506,60186.6655,148180.8954,173379.3091,13.0435,0.0000,2.8986,5727.4930,60.8696,5644522.8228
+exact_count,0,Linear Regression,69,descriptive,84654.6540,104110.2359,0.0127,69.0000,176.4742,53.2079,65275.3647,175733.6745,218359.6464,24.6377,4.3478,17.3913,1469.1638,59.4203,5841171.1250
+exact_count,0,Tuned Decision Tree,69,descriptive,76224.2681,98547.6332,0.1153,69.0000,128.7736,50.6250,56000.0000,181553.4000,209200.0000,27.5362,5.7971,17.3913,-22288.0797,44.9275,5259474.5000
+exact_count,0,Tuned XGBoost,69,descriptive,76357.8410,92700.5643,0.2172,69.0000,149.0909,50.5508,66087.7656,144559.6750,180092.9531,24.6377,5.7971,15.9420,4673.1409,60.8696,5268691.0283
+exact_count,1-2,Training-median baseline,12,small,130074.8333,158481.5452,-2.0641,12.0000,61.2343,58.6803,85499.5000,214500.0000,271250.0000,8.3333,0.0000,0.0000,-130074.8333,0.0000,1560898.0000
+exact_count,1-2,Tuned Random Forest,12,small,55625.0658,59106.0284,0.5738,12.0000,33.4211,33.4333,52768.6932,74681.8550,91819.6707,50.0000,0.0000,16.6667,-16016.9056,41.6667,667500.7896
+exact_count,1-2,Tuned SVR,12,small,55511.9760,56945.3764,0.6044,12.0000,33.4136,33.0257,51660.5037,73131.0453,73980.4651,41.6667,0.0000,16.6667,-15517.6112,41.6667,666143.7120
+exact_count,1-2,Linear Regression,12,small,57087.9411,61297.1730,0.5416,12.0000,33.2843,29.9614,48195.0832,86404.2684,97631.3024,50.0000,0.0000,16.6667,-16939.2861,41.6667,685055.2932
+exact_count,1-2,Tuned Decision Tree,12,small,64258.5000,71872.6652,0.3698,12.0000,37.2607,31.1254,59500.0000,89500.0000,114750.0000,41.6667,0.0000,16.6667,-20074.8333,41.6667,771102.0000
+exact_count,1-2,Tuned XGBoost,12,small,52129.5485,57215.4307,0.6006,12.0000,33.0039,33.7235,52519.4902,79787.1172,84672.8586,41.6667,16.6667,25.0000,-8145.8753,50.0000,625554.5820
+exact_count,3-5,Training-median baseline,5,small,103920.0000,169178.1073,-0.0728,5.0000,297.4315,140.0000,40000.0000,243840.0000,306920.0000,0.0000,0.0000,0.0000,-44080.0000,80.0000,519600.0000
+exact_count,3-5,Tuned Random Forest,5,small,73608.5746,89000.8635,0.7031,5.0000,421.2583,187.9228,50463.7768,126157.1946,149713.5074,20.0000,0.0000,20.0000,51413.2720,80.0000,368042.8730
+exact_count,3-5,Tuned SVR,5,small,47624.3108,48054.0886,0.9134,5.0000,294.8606,166.1455,45482.4736,55504.1809,56649.8999,20.0000,0.0000,20.0000,24506.0633,80.0000,238121.5541
+exact_count,3-5,Linear Regression,5,small,55258.4944,55865.8137,0.8830,5.0000,331.6635,169.1683,56717.7209,63790.6288,65387.7264,20.0000,0.0000,20.0000,28464.5648,80.0000,276292.4722
+exact_count,3-5,Tuned Decision Tree,5,small,45320.0000,45597.4999,0.9221,5.0000,300.3234,190.0000,47500.0000,50460.0000,51280.0000,20.0000,20.0000,20.0000,29320.0000,80.0000,226600.0000
+exact_count,3-5,Tuned XGBoost,5,small,74945.8008,90107.4911,0.6957,5.0000,433.3821,193.5800,52907.8477,127097.5531,150858.3625,20.0000,0.0000,20.0000,52619.7508,80.0000,374729.0039
+exact_count,11-25,Training-median baseline,2,suppressed,,,,,,,,,,,,,,,
+exact_count,11-25,Tuned Random Forest,2,suppressed,,,,,,,,,,,,,,,
+exact_count,11-25,Tuned SVR,2,suppressed,,,,,,,,,,,,,,,
+exact_count,11-25,Linear Regression,2,suppressed,,,,,,,,,,,,,,,
+exact_count,11-25,Tuned Decision Tree,2,suppressed,,,,,,,,,,,,,,,
+exact_count,11-25,Tuned XGBoost,2,suppressed,,,,,,,,,,,,,,,
+pair_count,0,Training-median baseline,31,descriptive,103132.1613,138982.0887,-0.8462,31.0000,62.8779,59.9997,60000.0000,250000.0000,305000.0000,6.4516,3.2258,3.2258,-94093.4516,19.3548,3197097.0000
+pair_count,0,Tuned Random Forest,31,descriptive,74394.2920,91097.1740,0.2068,31.0000,72.2267,51.1607,54471.2776,142375.1203,178833.6494,22.5806,0.0000,12.9032,-29584.7210,48.3871,2306223.0517
+pair_count,0,Tuned SVR,31,descriptive,85725.0383,98284.7110,0.0767,31.0000,91.0688,51.9322,63744.7805,161092.3452,191227.2750,6.4516,0.0000,0.0000,-7893.8561,54.8387,2657476.1858
+pair_count,0,Linear Regression,31,descriptive,87885.4656,101712.1107,0.0112,31.0000,86.8863,57.0867,74078.9334,174863.9160,205401.9927,12.9032,0.0000,6.4516,-12719.6111,54.8387,2724449.4347
+pair_count,0,Tuned Decision Tree,31,descriptive,79703.3387,101142.5320,0.0222,31.0000,75.2162,50.6250,65000.0000,177500.0000,197500.0000,32.2581,3.2258,19.3548,-34987.0806,38.7097,2470803.5000
+pair_count,0,Tuned XGBoost,31,descriptive,81113.4425,95940.6378,0.1202,31.0000,82.9962,47.4506,68900.9531,143832.4531,177092.9531,16.1290,3.2258,9.6774,-9359.7636,58.0645,2514516.7188
+pair_count,1-2,Training-median baseline,13,small,79650.3846,105111.8649,-1.2334,13.0000,49.3700,47.8261,55000.0000,156000.0000,204000.0000,15.3846,0.0000,15.3846,-78111.9231,7.6923,1035455.0000
+pair_count,1-2,Tuned Random Forest,13,small,62157.4606,65789.9028,0.1251,13.0000,57.6421,38.1115,49263.4315,90689.2794,96876.0412,15.3846,0.0000,7.6923,-8428.6345,46.1538,808046.9876
+pair_count,1-2,Tuned SVR,13,small,62389.3705,66017.1515,0.1190,13.0000,58.2677,40.4083,52309.9123,97765.5483,105424.2038,15.3846,0.0000,7.6923,-7857.7637,46.1538,811061.8162
+pair_count,1-2,Linear Regression,13,small,54231.5155,64780.4061,0.1517,13.0000,49.6116,22.9889,52252.7800,111949.1155,117694.2818,53.8462,0.0000,46.1538,-17094.6592,46.1538,705009.7019
+pair_count,1-2,Tuned Decision Tree,13,small,52688.9615,59829.0600,0.2764,13.0000,47.3586,48.2609,55501.0000,81300.1000,93782.4000,23.0769,15.3846,15.3846,-5304.3462,46.1538,684956.5000
+pair_count,1-2,Tuned XGBoost,13,small,68900.0692,73225.3071,-0.0839,13.0000,65.8155,57.4681,69086.7656,102563.6438,107476.1746,23.0769,0.0000,7.6923,5034.6159,46.1538,895700.8994
+pair_count,3-5,Training-median baseline,14,small,140346.1429,194809.0794,-0.5830,14.0000,146.0903,81.5909,72423.0000,361000.0000,377000.0000,14.2857,7.1429,14.2857,-118225.2857,28.5714,1964846.0000
+pair_count,3-5,Tuned Random Forest,14,small,70093.9114,94999.6304,0.6235,14.0000,191.7103,29.4206,45809.2422,157605.3857,192238.6295,50.0000,0.0000,28.5714,-21206.0927,42.8571,981314.7594
+pair_count,3-5,Tuned SVR,14,small,89651.0622,101616.3819,0.5693,14.0000,255.0980,60.1387,66963.0825,152886.1467,160398.6195,28.5714,0.0000,14.2857,15359.0978,57.1429,1255114.8702
+pair_count,3-5,Linear Regression,14,small,101433.1659,118931.5056,0.4100,14.0000,291.0013,60.2029,68017.6760,176496.5993,194982.9259,35.7143,7.1429,21.4286,20081.3150,57.1429,1420064.3232
+pair_count,3-5,Tuned Decision Tree,14,small,85953.2857,119113.8974,0.4082,14.0000,179.6274,52.1111,52000.0000,224650.0000,241475.0000,42.8571,14.2857,28.5714,-37868.1429,35.7143,1203346.0000
+pair_count,3-5,Tuned XGBoost,14,small,75143.8164,94141.9044,0.6303,14.0000,233.7660,49.6997,65970.0781,150085.6438,168347.7289,35.7143,14.2857,35.7143,12150.8410,64.2857,1052013.4297
+pair_count,6-10,Training-median baseline,12,small,114054.6667,135228.8475,-1.6023,12.0000,86.9763,64.4521,85500.0000,210000.0000,223500.0000,8.3333,0.0000,8.3333,-106112.0000,8.3333,1368656.0000
+pair_count,6-10,Tuned Random Forest,12,small,62469.6177,90544.7572,-0.1667,12.0000,90.3529,28.5382,52211.7204,87157.7544,169253.6657,50.0000,8.3333,33.3333,-6176.6787,66.6667,749635.4127
+pair_count,6-10,Tuned SVR,12,small,78820.4095,101585.1642,-0.4685,12.0000,129.7734,36.3029,55466.0553,130019.5035,198955.3113,33.3333,0.0000,0.0000,10688.8871,75.0000,945844.9145
+pair_count,6-10,Linear Regression,12,small,77000.2137,112290.3804,-0.7944,12.0000,179.7247,32.4007,42764.0100,205868.3677,247304.6348,41.6667,16.6667,25.0000,8886.7422,66.6667,924002.5648
+pair_count,6-10,Tuned Decision Tree,12,small,82118.6250,98126.6383,-0.3702,12.0000,74.0823,45.2209,69000.0000,178490.2500,191921.8500,16.6667,0.0000,8.3333,-29759.3750,41.6667,985423.5000
+pair_count,6-10,Tuned XGBoost,12,small,69737.1117,96346.4400,-0.3210,12.0000,99.0135,34.6206,58193.3906,96583.3953,177615.8607,50.0000,8.3333,25.0000,-487.7705,66.6667,836845.3398
+pair_count,11-25,Training-median baseline,5,small,154579.8000,198019.6213,-1.5600,5.0000,61.6534,56.8342,78999.0000,310000.0000,325000.0000,0.0000,0.0000,0.0000,-154579.8000,0.0000,772899.0000
+pair_count,11-25,Tuned Random Forest,5,small,46608.7918,49688.7315,0.8388,5.0000,28.9838,25.7855,48010.7305,65099.0882,70636.4526,60.0000,20.0000,40.0000,6326.9317,60.0000,233043.9592
+pair_count,11-25,Tuned SVR,5,small,51734.3345,53146.9357,0.8156,5.0000,29.9481,33.1007,46009.5932,65947.4584,70482.2643,40.0000,0.0000,40.0000,790.2902,60.0000,258671.6724
+pair_count,11-25,Linear Regression,5,small,80507.3353,88077.0559,0.4935,5.0000,41.0956,38.9428,88535.3894,119437.9290,123001.0622,20.0000,0.0000,0.0000,-13617.7546,60.0000,402536.6765
+pair_count,11-25,Tuned Decision Tree,5,small,56220.2000,59956.7678,0.7653,5.0000,34.5865,22.5000,56000.0000,80040.0000,85020.0000,60.0000,0.0000,20.0000,20220.2000,80.0000,281101.0000
+pair_count,11-25,Tuned XGBoost,5,small,45843.4625,47893.0744,0.8502,5.0000,29.4198,29.4620,48706.9062,59613.6312,63203.5187,60.0000,20.0000,40.0000,9557.6375,60.0000,229217.3125
+pair_count,26+,Training-median baseline,13,small,54618.7692,62011.3935,-0.0601,13.0000,293.7495,60.5263,54445.0000,87600.0000,108800.0000,7.6923,0.0000,0.0000,-14765.6923,46.1538,710044.0000
+pair_count,26+,Tuned Random Forest,13,small,66024.1024,77596.3011,-0.6599,13.0000,454.2496,85.5613,49047.6257,128871.0685,153127.0371,15.3846,0.0000,7.6923,39382.0192,69.2308,858313.3315
+pair_count,26+,Tuned SVR,13,small,54669.9929,60131.8260,0.0032,13.0000,400.5916,50.0329,48022.4333,62696.1211,94275.7299,7.6923,0.0000,0.0000,25929.5841,69.2308,710709.9071
+pair_count,26+,Linear Regression,13,small,54300.0603,61009.0116,-0.0261,13.0000,413.5117,64.4875,48995.9060,63389.8394,96199.2770,15.3846,0.0000,7.6923,26590.0050,69.2308,705900.7843
+pair_count,26+,Tuned Decision Tree,13,small,55426.5769,62435.1812,-0.0746,13.0000,410.1654,55.0000,48000.0000,79800.0000,108778.0000,7.6923,0.0000,7.6923,24349.6538,69.2308,720545.5000
+pair_count,26+,Tuned XGBoost,13,small,63726.5622,75807.8485,-0.5843,13.0000,445.8954,53.4862,51808.9336,120992.2781,150247.0687,7.6923,7.6923,7.6923,38975.6680,69.2308,828445.3086
+year,<2010,Training-median baseline,6,small,34352.0000,39206.2033,-0.0310,6.0000,101.9261,45.6998,35000.0000,55556.0000,59506.0000,33.3333,16.6667,16.6667,-6800.0000,50.0000,206112.0000
+year,<2010,Tuned Random Forest,6,small,63412.0750,69946.2391,-2.2816,6.0000,185.5080,79.6847,64222.5513,97365.6750,101395.8375,0.0000,0.0000,0.0000,-20896.1270,33.3333,380472.4501
+year,<2010,Tuned SVR,6,small,74275.4035,81713.3744,-3.4786,6.0000,259.3677,79.8002,57944.7118,119172.2667,127756.9992,0.0000,0.0000,0.0000,-12421.4046,33.3333,445652.4212
+year,<2010,Linear Regression,6,small,96821.8413,111401.5281,-7.3241,6.0000,389.8195,98.9125,69549.4935,156621.3357,187152.0911,0.0000,0.0000,0.0000,-1244.0498,33.3333,580931.0480
+year,<2010,Tuned Decision Tree,6,small,56768.6667,61613.2836,-1.5463,6.0000,134.0165,76.9538,46328.0000,85228.0000,96092.0000,0.0000,0.0000,0.0000,-25883.3333,33.3333,340612.0000
+year,<2010,Tuned XGBoost,6,small,65647.0060,72962.3334,-2.5707,6.0000,201.8751,79.0954,61155.9775,103978.0112,106808.9934,16.6667,0.0000,0.0000,-16426.3237,33.3333,393882.0361
+year,2010-14,Training-median baseline,11,small,56363.6364,83093.5945,-0.1836,11.0000,159.5941,47.8261,40000.0000,75000.0000,157500.0000,18.1818,9.0909,18.1818,-32727.2727,27.2727,620000.0000
+year,2010-14,Tuned Random Forest,11,small,71103.8378,104322.0676,-0.8656,11.0000,207.9319,64.7364,40834.2321,173269.8201,220119.0469,36.3636,0.0000,9.0909,-26544.1540,27.2727,782142.2158
+year,2010-14,Tuned SVR,11,small,76520.4529,102319.2151,-0.7947,11.0000,173.5652,62.4183,48022.4333,133512.3383,204497.6790,0.0000,0.0000,0.0000,-4066.3567,63.6364,841724.9814
+year,2010-14,Linear Regression,11,small,80689.1585,116538.8661,-1.3282,11.0000,177.9667,57.0867,43921.4987,224270.4720,253889.7573,9.0909,9.0909,9.0909,7370.8492,63.6364,887580.7433
+year,2010-14,Tuned Decision Tree,11,small,61342.4091,77414.4086,-0.0273,11.0000,154.7247,65.5556,48999.5000,97000.0000,142383.5000,18.1818,0.0000,0.0000,-34978.8636,45.4545,674766.5000
+year,2010-14,Tuned XGBoost,11,small,79441.1772,109187.7938,-1.0437,11.0000,215.6911,62.2932,50477.0938,174619.1719,224578.5137,18.1818,0.0000,9.0909,-4455.5252,63.6364,873852.9492
+year,2015-19,Training-median baseline,34,descriptive,113642.4706,142583.6056,-1.1020,34.0000,92.6798,62.8571,85500.0000,213500.0000,277000.0000,8.8235,0.0000,5.8824,-103239.7647,17.6471,3863844.0000
+year,2015-19,Tuned Random Forest,34,descriptive,63888.6037,77806.4118,0.3741,34.0000,93.9066,40.2793,50998.3893,109403.4676,153366.8779,35.2941,2.9412,20.5882,-17357.0166,52.9412,2172212.5260
+year,2015-19,Tuned SVR,34,descriptive,71530.6723,82119.3104,0.3027,34.0000,116.9648,42.7188,56031.4076,119007.3021,162890.5896,26.4706,0.0000,5.8824,-2506.4421,55.8824,2432042.8572
+year,2015-19,Linear Regression,34,descriptive,73127.8663,86320.0196,0.2296,34.0000,128.4923,46.8587,59707.7627,128285.2153,162417.9360,35.2941,2.9412,14.7059,959.6899,55.8824,2486347.4530
+year,2015-19,Tuned Decision Tree,34,descriptive,71589.6765,90655.2497,0.1503,34.0000,88.5509,43.8671,54500.0000,137500.0000,203300.0000,29.4118,5.8824,20.5882,-34348.6765,35.2941,2434049.0000
+year,2015-19,Tuned XGBoost,34,descriptive,66631.4565,79202.6477,0.3514,34.0000,113.0437,44.5012,55261.4297,121491.6750,152587.0992,29.4118,8.8235,20.5882,-2659.7841,55.8824,2265469.5195
+year,2020-24,Training-median baseline,25,small,134019.8800,179345.1209,-0.9106,25.0000,103.5843,69.0722,89999.0000,340000.0000,364000.0000,4.0000,0.0000,4.0000,-123811.8800,16.0000,3350497.0000
+year,2020-24,Tuned Random Forest,25,small,71056.0673,86664.1440,0.5539,25.0000,104.9354,36.1715,50463.7768,134890.3487,166196.6565,32.0000,0.0000,20.0000,-10834.7015,56.0000,1776401.6818
+year,2020-24,Tuned SVR,25,small,73945.2746,81954.3115,0.6010,25.0000,109.9693,39.6032,59605.7635,138205.2104,145284.9041,20.0000,0.0000,8.0000,705.4090,56.0000,1848631.8660
+year,2020-24,Linear Regression,25,small,79849.4614,92773.8173,0.4888,25.0000,115.2087,42.5398,66984.8240,165985.3358,173922.9349,24.0000,4.0000,16.0000,-11901.6010,52.0000,1996236.5352
+year,2020-24,Tuned Decision Tree,25,small,84708.1000,109048.8804,0.2936,25.0000,114.4644,44.3299,58000.0000,191300.0000,228100.0000,40.0000,12.0000,20.0000,-12251.9800,48.0000,2117702.5000
+year,2020-24,Tuned XGBoost,25,small,69632.5873,82140.7839,0.5992,25.0000,105.9170,41.4592,62188.3594,130705.1188,149189.2437,32.0000,8.0000,20.0000,5023.7398,60.0000,1740814.6836
+year,2025+,Training-median baseline,12,small,84045.3333,115005.1296,-0.5446,12.0000,141.5999,48.4893,54999.5000,231900.0000,256750.0000,0.0000,0.0000,0.0000,-68287.8333,16.6667,1008544.0000
+year,2025+,Tuned Random Forest,12,small,68779.0524,84759.9052,0.1610,12.0000,299.1841,41.2364,46794.6866,139104.8988,156039.0293,25.0000,8.3333,25.0000,35355.4520,83.3333,825348.6285
+year,2025+,Tuned SVR,12,small,89235.6034,105364.9705,-0.2965,12.0000,322.9364,45.2518,56750.4877,158830.3660,188012.4079,8.3333,0.0000,8.3333,43692.6455,83.3333,1070827.2403
+year,2025+,Linear Regression,12,small,77572.3088,99750.2424,-0.1620,12.0000,300.3969,38.7587,70761.2391,142046.7145,177536.7278,41.6667,0.0000,41.6667,20009.8019,83.3333,930867.7058
+year,2025+,Tuned Decision Tree,12,small,64920.5000,82194.5832,0.2110,12.0000,289.8175,48.2609,55500.0000,139660.5000,159619.7500,25.0000,0.0000,25.0000,32587.1667,83.3333,779046.0000
+year,2025+,Tuned XGBoost,12,small,90226.6517,104741.9659,-0.2812,12.0000,313.1538,65.3941,78885.2109,142849.1078,175507.2746,16.6667,8.3333,16.6667,50536.3014,83.3333,1082719.8203
+price,100-<150k,Training-median baseline,28,small,60194.6786,61819.4479,-18.2774,28.0000,49.4146,47.8261,55000.0000,80799.3000,85650.0000,0.0000,0.0000,0.0000,-60194.6786,0.0000,1685451.0000
+price,100-<150k,Tuned Random Forest,28,small,49200.6931,53254.0347,-13.3055,28.0000,41.8054,39.1178,47542.9342,77450.0620,86752.6690,25.0000,0.0000,10.7143,9964.9996,67.8571,1377619.4067
+price,100-<150k,Tuned SVR,28,small,56938.9693,59007.1022,-16.5633,28.0000,48.1197,42.8885,53108.3460,69509.4921,92949.7490,0.0000,0.0000,0.0000,25052.8832,75.0000,1594291.1415
+price,100-<150k,Linear Regression,28,small,52960.2369,59121.6681,-16.6316,28.0000,44.4952,40.7557,48196.5734,90642.7201,97602.0132,28.5714,0.0000,21.4286,25923.8528,75.0000,1482886.6334
+price,100-<150k,Tuned Decision Tree,28,small,55570.0536,65616.4500,-20.7182,28.0000,46.7217,48.2609,55500.0000,88600.0000,103471.4000,28.5714,7.1429,17.8571,1358.8036,50.0000,1555961.5000
+price,100-<150k,Tuned XGBoost,28,small,58047.9283,62966.8406,-18.9996,28.0000,48.9669,44.8682,59211.4375,85472.1684,102305.2638,17.8571,3.5714,7.1429,26103.2949,71.4286,1625341.9932
+price,150-200k,Training-median baseline,9,small,115222.2222,117196.4163,-28.9342,9.0000,65.2356,65.7143,115000.0000,140000.0000,140000.0000,0.0000,0.0000,0.0000,-115222.2222,0.0000,1037000.0000
+price,150-200k,Tuned Random Forest,9,small,45688.0313,53336.5640,-5.2000,9.0000,26.8889,19.3865,37609.8555,80089.2167,92950.9435,66.6667,0.0000,55.5556,-31046.1612,33.3333,411192.2813
+price,150-200k,Tuned SVR,9,small,69140.6039,76924.0567,-11.8963,9.0000,41.2896,34.6642,54235.8807,98118.8079,126914.0527,33.3333,0.0000,0.0000,-11592.0142,33.3333,622265.4349
+price,150-200k,Linear Regression,9,small,62955.0228,74472.7057,-11.0874,9.0000,37.0546,25.2556,49101.5210,125431.4031,135962.1148,55.5556,0.0000,22.2222,-18869.9815,33.3333,566595.2050
+price,150-200k,Tuned Decision Tree,9,small,55622.2778,61840.0823,-7.3345,9.0000,32.2401,26.2500,52500.0000,89200.1000,95600.3000,55.5556,0.0000,44.4444,-38733.3889,11.1111,500600.5000
+price,150-200k,Tuned XGBoost,9,small,65023.0312,75531.6185,-11.4336,9.0000,39.6502,35.0198,66731.2656,111980.0000,129724.2812,33.3333,11.1111,33.3333,-10906.9965,33.3333,585207.2812
+price,50-<100k,Training-median baseline,13,small,19607.6154,22710.4856,-1.3825,13.0000,23.6169,25.0000,20000.0000,34000.0000,36960.0000,61.5385,15.3846,46.1538,-17299.9231,15.3846,254899.0000
+price,50-<100k,Tuned Random Forest,13,small,43563.3811,50273.4731,-10.6751,13.0000,58.4365,48.0588,46116.3548,74377.5647,82560.7639,30.7692,0.0000,7.6923,18502.3268,53.8462,566323.9542
+price,50-<100k,Tuned SVR,13,small,66426.2904,74248.1212,-24.4657,13.0000,87.3207,62.4183,42527.4337,110484.3406,119738.7195,0.0000,0.0000,0.0000,45889.7815,76.9231,863541.7749
+price,50-<100k,Linear Regression,13,small,70668.1840,88242.6069,-34.9701,13.0000,91.5514,79.1425,54506.2531,111977.9849,159336.0517,7.6923,7.6923,7.6923,45420.1092,76.9231,918686.3917
+price,50-<100k,Tuned Decision Tree,13,small,35680.7692,39696.7956,-6.2794,13.0000,47.4031,42.1053,37000.0000,58800.0000,61440.0000,23.0769,7.6923,7.6923,7873.0769,61.5385,463850.0000
+price,50-<100k,Tuned XGBoost,13,small,57686.5745,66897.7793,-19.6732,13.0000,75.6481,54.9149,48843.9688,103644.2656,109893.6469,23.0769,0.0000,7.6923,41076.7356,76.9231,749925.4688
+price,<50k,Training-median baseline,16,small,37290.4375,39310.9448,-8.9846,16.0000,361.2350,140.0000,35000.0000,54723.0000,54884.5000,0.0000,0.0000,0.0000,37290.4375,100.0000,596647.0000
+price,<50k,Tuned Random Forest,16,small,74702.9982,89745.0490,-51.0384,16.0000,616.9472,430.0477,49755.7012,155925.2778,172431.4854,0.0000,0.0000,0.0000,74702.9982,100.0000,1195247.9709
+price,<50k,Tuned SVR,16,small,77672.1824,90014.0106,-51.3508,16.0000,654.2971,197.5809,50643.6445,149782.4491,163096.0990,0.0000,0.0000,0.0000,77672.1824,100.0000,1242754.9185
+price,<50k,Linear Regression,16,small,86794.8066,100878.7307,-64.7510,16.0000,723.9537,262.5826,59178.0121,161489.8516,188830.2432,0.0000,0.0000,0.0000,86794.8066,100.0000,1388716.9058
+price,<50k,Tuned Decision Tree,16,small,66899.7812,83006.8196,-43.5175,16.0000,545.9762,270.0000,47828.0000,131472.5000,157333.7500,6.2500,0.0000,0.0000,66899.7812,100.0000,1070396.5000
+price,<50k,Tuned XGBoost,16,small,79162.6218,91586.9301,-53.1963,16.0000,653.1222,399.2045,52337.2676,147519.8516,157060.2305,0.0000,0.0000,0.0000,79162.6218,100.0000,1266601.9492
+price,>200k,Training-median baseline,22,small,248863.6364,259122.2070,-11.8846,22.0000,79.5229,79.0909,227500.0000,340000.0000,368500.0000,0.0000,0.0000,0.0000,-248863.6364,0.0000,5475000.0000
+price,>200k,Tuned Random Forest,22,small,108463.3586,128300.5996,-2.1588,22.0000,34.6971,33.2548,103825.8194,208656.5300,228648.0065,45.4545,9.0909,31.8182,-104067.5406,9.0909,2386193.8889
+price,>200k,Tuned SVR,22,small,105273.9135,123138.1161,-1.9097,22.0000,33.8099,28.1012,73125.8916,203227.2750,220180.3352,54.5455,0.0000,22.7273,-95409.3222,9.0909,2316026.0963
+price,>200k,Linear Regression,22,small,114776.2886,134828.6448,-2.4884,22.0000,36.2493,36.6290,101950.6424,216129.0755,221834.0246,45.4545,9.0909,27.2727,-113017.9215,4.5455,2525078.3494
+price,>200k,Tuned Decision Tree,22,small,125243.9773,144723.4666,-3.0192,22.0000,41.1815,41.9797,105050.0000,233000.0000,244500.0000,36.3636,9.0909,22.7273,-112971.2955,9.0909,2755367.5000
+price,>200k,Tuned XGBoost,22,small,96802.8326,120970.5111,-1.8082,22.0000,30.5366,27.1422,78557.2812,199371.3375,213518.9004,54.5455,18.1818,40.9091,-88150.0485,18.1818,2129662.3164
+overall,All,Training-median baseline,88,descriptive,102829.5114,140584.2760,-0.6670,88.0000,111.4433,59.9999,56500.0000,254500.0000,333000.0000,9.0909,2.2727,6.8182,-88928.4432,20.4545,9048997.0000
+overall,All,Tuned Random Forest,88,descriptive,67461.1080,84535.9738,0.3972,88.0000,145.5309,41.0169,49736.2001,138603.3464,175051.4367,30.6818,2.2727,18.1818,-9705.7174,53.4091,5936577.5021
+overall,All,Tuned SVR,88,descriptive,75441.8110,88268.6823,0.3428,88.0000,159.8488,47.9598,56031.4076,139299.5894,166302.1050,17.0455,0.0000,5.6818,3834.8817,59.0909,6638879.3662
+overall,All,Linear Regression,88,descriptive,78204.1305,96045.1480,0.2219,88.0000,172.1622,48.3707,61180.7217,162855.0799,208691.4490,27.2727,3.4091,17.0455,554.7965,57.9545,6881963.4853
+overall,All,Tuned Decision Tree,88,descriptive,72115.6364,92102.1947,0.2845,88.0000,134.7298,49.4436,55250.0000,155100.0000,199275.0000,28.4091,5.6818,17.0455,-18445.1818,46.5909,6346176.0000
+overall,All,Tuned XGBoost,88,descriptive,72235.6706,87691.0260,0.3514,88.0000,157.1944,47.2509,59212.6211,141931.7891,170234.9953,26.1364,6.8182,17.0455,5613.9515,60.2273,6356739.0088

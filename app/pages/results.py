@@ -6,45 +6,45 @@ from styles import page_header
 
 
 def render():
-    page_header("Models & Results", "Compare model performance when estimating used-car asking prices.")
-    st.subheader("Model error comparison")
+    page_header("الموديلات والنتائج", "مقارنة دقّة النماذج في تقدير أسعار العرض للسيارات المستعملة.")
+    st.subheader("مقارنة أخطاء النماذج")
     st.write(
-        "Values show mean absolute error in ILS (MAE). Lower error means more accurate estimates. "
-        "SVR had the lowest original-holdout MAE among the five regressors."
+        "تقيس الأرقام متوسط الخطأ المطلق بالشيكل (MAE). كلما قلّ الخطأ زادت دقّة التقدير. "
+        "سجّل SVR أقل خطأ على الاختبار الأصلي بين النماذج الخمسة."
     )
     rows = [
-        ("Training-median baseline", "31,862.48", "35,646.02", "35,635.26"),
+        ("وسيط أسعار التدريب", "31,862.48", "35,646.02", "35,635.26"),
         ("Random Forest", "11,734.15", "13,674.02", "13,601.89"),
         ("SVR", "10,286.46", "12,020.06", "11,947.68"),
         ("XGBoost", "11,393.33", "12,968.66", "12,899.38"),
         ("Linear Regression", "13,557.13", "16,738.01", "16,665.29"),
-        ("Decision Tree", "14,260.36", "15,807.02", "15,744.26"),
+        ("Decision Tree", "13,279.26", "14,769.69", "14,696.32"),
     ]
-    columns = ["Model", "Cross-validation", "Original holdout", "Reviewed holdout"]
-    st.table([dict(zip(columns, row)) for row in rows],
-             alt="Model MAE in ILS, separating cross-validation, original holdout and reviewed holdout results.")
+    columns = ["النموذج", "التحقق المتقاطع", "الاختبار الأصلي", "بعد المراجعة"]
+    st.caption("نستخدم شجرة القرار المختارة بالتحقق المتقاطع دون حد للعمق وبحد أدنى مثالين لكل ورقة.")
+    st.table([dict(zip(columns, row)) for row in rows])
     st.caption(
-        "The primary evaluation includes 1,748 listings. The last column shows the effect of excluding one installment advertisement "
-        "whose cash asking price could not be verified after reviewing errors, leaving 1,747 listings."
+        "النتيجة الأساسية تشمل 1,748 إعلانًا. يوضّح العمود الأخير أثر استبعاد إعلان تقسيط "
+        "تعذّر تأكيد سعره النقدي بعد مراجعة الأخطاء، فبقي 1,747 إعلانًا."
     )
-    st.subheader("Training and evaluation method")
+    st.subheader("طريقة التدريب والتقييم")
     st.write(
-        "Models use manufacturer, model, model year and fuel type. "
-        "We divided 4,080 training listings into five folds with seed 42, keeping listings "
-        "with the same recorded vehicle-group ID together. The table shows mean error across the five folds."
+        "تستخدم النماذج الشركة المصنّعة والموديل وسنة الصنع ونوع الوقود. "
+        "قسّمنا 4,080 إعلانًا إلى خمس طيّات ببذرة عشوائية ثابتة (42)، وأبقينا إعلانات "
+        "السيارة الواحدة معًا. يعرض الجدول متوسط الخطأ عبر الطيّات الخمس."
     )
     st.write(
-        "The same folds were used to select Random Forest, SVR and XGBoost settings, so "
-        "validation results may be optimistic."
+        "استخدمنا الطيّات نفسها لاختيار إعدادات Random Forest وSVR وXGBoost، لذلك قد تبدو "
+        "نتائج التحقق متفائلة."
     )
-    with st.expander("Model settings"):
-        st.markdown("**Baseline** predicts the median asking price of the training partition.")
+    with st.expander("إعدادات النماذج"):
+        st.markdown("**خط الأساس** يستخدم وسيط أسعار مجموعة التدريب لكل تنبؤ.")
         st.markdown(
-            "**Random Forest**: 12 configurations, 100 trees and seed 42. "
-            "Selected settings: `max_features=0.5` and `min_samples_leaf=1`, `max_depth=None`."
+            "**Random Forest** اختُبرت 12 توليفة باستخدام 100 شجرة وبذرة 42. "
+            "الإعدادات المختارة هي `max_features=0.5` و`min_samples_leaf=1` و`max_depth=None`."
         )
         st.markdown(
-            "**SVR**: 18 configurations with an RBF kernel and standardized training prices. "
-            "Selected settings: `C=16` and `epsilon=0.1`, `gamma=0.08`."
+            "**SVR** اختُبرت 18 توليفة باستخدام نواة RBF وتوحيد مقياس أسعار التدريب. "
+            "الإعدادات المختارة هي `C=16` و`epsilon=0.1` و`gamma=0.08`."
         )
-        st.markdown("**XGBoost**: 25 configurations. Selected settings include `n_estimators=500`, `max_depth=7` and `learning_rate=0.1`.")
+        st.markdown("**XGBoost** اختُبرت 25 توليفة. شملت الإعدادات المختارة `n_estimators=500` و`max_depth=7` و`learning_rate=0.1`.")

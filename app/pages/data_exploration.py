@@ -7,68 +7,99 @@ from styles import page_header
 
 
 FEATURES = {
-    "make": "Manufacturer",
-    "model": "Model",
-    "model_year": "Model year",
-    "fuel_type": "Fuel type",
+    "make": "الشركة المصنّعة",
+    "model": "الموديل",
+    "model_year": "سنة الصنع",
+    "fuel_type": "نوع الوقود",
 }
 PRICE = "asking_price_ils"
+TEAM = "بيانات الفريق"
+DEMO = "بيانات تجريبية"
+IMPORTANCE = {
+    "model_year": 20243.27,
+    "make": 15579.72,
+    "model": 12386.54,
+    "fuel_type": 2523.56,
+}
 
 
 def render():
-    page_header("Data Exploration", "Asking-price and vehicle statistics from the training dataset.")
-    path = project_path("data", "processed", "palestine_cars_70_30.csv")
-    if not path.is_file():
-        st.info("To view statistics, provide the approved local split file at data/processed/palestine_cars_70_30.csv.")
-        return
+    page_header("استكشاف البيانات", "إحصاءات أسعار العرض ومواصفات السيارات في مجموعة التدريب.")
+    source = st.selectbox("مجموعة البيانات", (TEAM, DEMO), key="eda_dataset")
+    demo = source == DEMO
+    if demo:
+        path = project_path("examples", "smoke_test_cars.csv")
+    else:
+        path = project_path("data", "processed", "palestine_cars_70_30.csv")
+        if not path.is_file():
+            st.info("ضع ملف التقسيم المحلي المعتمد في data/processed/palestine_cars_70_30.csv أو اختر البيانات التجريبية.")
+            show_importance()
+            return
     try:
-        cars = pd.read_csv(path, usecols=[*FEATURES, PRICE, "split"])
+        columns = [*FEATURES, PRICE]
+        cars = pd.read_csv(path, usecols=columns if demo else columns + ["split"])
     except (OSError, ValueError):
-        st.error("Unable to read the dataset. Check the CSV format and required columns.")
+        st.error("تعذّرت قراءة ملف البيانات. تحقّق من صيغة CSV والأعمدة المطلوبة.")
+        show_importance()
         return
 
-    train = cars.loc[cars["split"].eq("train")].copy()
+    train = cars if demo else cars.loc[cars["split"].eq("train")].copy()
     if train.empty:
-        st.warning("The split file contains no training listings.")
+        st.warning("مجموعة البيانات لا تحتوي على سجلات للعرض.")
+        show_importance()
         return
     parsed = pd.to_numeric(train[PRICE], errors="coerce")
     train[PRICE] = parsed.where(np.isfinite(parsed) & parsed.gt(0))
     prices = train[PRICE].dropna()
 
     listings, average, median = st.columns(3)
-    listings.metric("Training listings", f"{len(train):,}")
-    average.metric("Mean asking price (ILS)", f"{prices.mean():,.0f}" if not prices.empty else "Unavailable")
-    median.metric("Median asking price (ILS)", f"{prices.median():,.0f}" if not prices.empty else "Unavailable")
-    st.caption("Sources: team data and Cars4Sale.ps. Values are advertised asking prices in ILS.")
-    summary = train[[*FEATURES, PRICE]].isna().sum().rename(index={**FEATURES, PRICE: "Asking price"})
-    with st.expander("Features and missing values"):
-        st.table(summary.rename("Missing or invalid values").to_frame(), alt="Missing or invalid values in training features and asking prices.")
+    listings.metric("إعلانات تجريبية" if demo else "إعلانات التدريب", f"{len(train):,}")
+    average.metric("متوسط السعر (شيكل)", f"{prices.mean():,.0f}" if not prices.empty else "غير متاح")
+    median.metric("وسيط السعر (شيكل)", f"{prices.median():,.0f}" if not prices.empty else "غير متاح")
+    if demo:
+        st.caption("عشر سجلات خيالية لشرح الرسوم. نتائج النماذج المعروضة في التطبيق تخص بيانات الفريق.")
+    else:
+        st.caption("الرسوم مبنية على تدريب الفريق من بياناته وCars4Sale.ps. الهدف هو سعر العرض بالشيكل.")
+    summary = train[[*FEATURES, PRICE]].isna().sum().rename(index={**FEATURES, PRICE: "سعر العرض"})
+    with st.expander("المدخلات والقيم المفقودة"):
+        st.table(summary.rename("القيم المفقودة أو غير الصالحة").to_frame(), alt="عدد القيم المفقودة أو غير الصالحة لكل حقل.")
 
     if prices.empty:
-        st.warning("No valid prices are available to display the price distribution.")
+        st.warning("ما في أسعار صالحة لعرض توزيع الأسعار.")
     else:
-        st.subheader("Asking-price distribution")
+        st.subheader("توزيع أسعار العرض")
         counts, edges = np.histogram(prices, bins=12)
         ranges = [f"{low:,.2f} – {high:,.2f}" for low, high in zip(edges[:-1], edges[1:])]
-        histogram = pd.DataFrame({"Price range (ILS)": ranges, "Listing count": counts})
-        st.bar_chart(histogram, x="Price range (ILS)", y="Listing count", sort=False,
-                     alt="Distribution of advertised asking prices in the training data.")
+        histogram = pd.DataFrame({"نطاق السعر (شيكل)": ranges, "عدد الإعلانات": counts})
+        st.bar_chart(histogram, x="نطاق السعر (شيكل)", y="عدد الإعلانات", sort=False, alt="عدد الإعلانات في كل نطاق من أسعار العرض بالشيكل.")
 
-    st.subheader("Listings by fuel type")
+    st.subheader("عدد الإعلانات حسب نوع الوقود")
     fuels = train["fuel_type"].value_counts()
     if fuels.empty:
-        st.info("Fuel type is unavailable in the training data.")
+        st.info("نوع الوقود غير متاح في بيانات التدريب.")
     else:
-        st.bar_chart(fuels.rename("Listing count").rename_axis("Fuel type"), sort=False,
-                     alt="Number of training listings by fuel type.")
+        st.bar_chart(fuels.rename("عدد الإعلانات"), sort=False, alt="عدد الإعلانات لكل نوع من الوقود.")
 
-    st.subheader("Median asking price by model year")
+    st.subheader("وسيط السعر حسب سنة الصنع")
     train["model_year"] = pd.to_numeric(train["model_year"], errors="coerce")
     by_year = train.groupby("model_year")[PRICE].agg(["count", "median"])
-    by_year = by_year.loc[by_year["count"].ge(20)]
+    if not demo:
+        by_year = by_year.loc[by_year["count"].ge(20)]
     if by_year.empty:
-        st.info("No model year has at least 20 valid asking prices.")
+        st.info("لا توجد سنة فيها 20 سعرًا صالحًا على الأقل.")
     else:
-        st.line_chart(by_year["median"].rename("Median asking price (ILS)").rename_axis("Model year"),
-                      alt="Median asking price by model year for years with at least 20 valid prices.")
-        st.caption("Only model years with at least 20 valid asking prices are shown.")
+        st.line_chart(by_year["median"].rename("وسيط سعر العرض (شيكل)"), alt="وسيط سعر العرض بالشيكل لكل سنة صنع معروضة.")
+        if not demo:
+            st.caption("يعرض الرسم السنوات اللي فيها 20 إعلانًا على الأقل بسعر صالح.")
+
+    show_importance()
+
+
+def show_importance():
+    st.subheader("أهمية الخصائص في نموذج SVR")
+    data = pd.DataFrame({
+        "الخاصية": [FEATURES[feature] for feature in IMPORTANCE],
+        "زيادة متوسط الخطأ (شيكل)": list(IMPORTANCE.values()),
+    })
+    st.bar_chart(data, x="زيادة متوسط الخطأ (شيكل)", y="الخاصية", horizontal=True, sort=False)
+    st.caption("نتائج PAL-21 من بيانات تدريب الفريق. خلط سنة الصنع رفع الخطأ أكثر من أي خاصية ثانية.")
