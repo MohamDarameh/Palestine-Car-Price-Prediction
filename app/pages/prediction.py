@@ -11,19 +11,57 @@ from demo_catalog import (
 from styles import page_header
 
 
+def validate_specifications(catalog, make, model, model_year, fuel_type):
+    """Collect input errors without changing the last valid submitted vehicle."""
+    errors = []
+    models = catalog.models
+    fuels = catalog.fuels.get((make, model), ())
+
+    if make not in models:
+        errors.append("يرجى اختيار الشركة المصنّعة.")
+
+    if model not in models.get(make, ()):
+        errors.append("يرجى اختيار موديل متوافق مع الشركة المصنّعة.")
+
+    if type(model_year) is not int:
+        errors.append(
+            f"يرجى إدخال سنة صنع صحيحة بين {MIN_MODEL_YEAR} و{MAX_MODEL_YEAR}."
+        )
+    elif not MIN_MODEL_YEAR <= model_year <= MAX_MODEL_YEAR:
+        errors.append(
+            f"يرجى إدخال سنة صنع صحيحة بين {MIN_MODEL_YEAR} و{MAX_MODEL_YEAR}."
+        )
+
+    if fuel_type not in fuels:
+        errors.append("يرجى اختيار نوع الوقود.")
+
+    if errors:
+        return errors
+
+    try:
+        catalog.validate(make, model, model_year, fuel_type)
+    except ValueError as error:
+        errors.append(str(error))
+
+    return errors
+
+
 def render_inputs():
     try:
         catalog = vehicle_catalog()
     except ValueError as exc:
         st.warning(str(exc))
         return
+
     models = catalog.models
+
     with st.container(border=True, key="vehicle_inputs"):
         st.subheader("مواصفات السيارة")
         estimator = st.selectbox(
             "نموذج التنبؤ بالسعر", list(ESTIMATORS), key="price_estimator", persist_state="session",
         )
         right, left = st.columns(2)
+
         make = right.selectbox(
             "الشركة المصنّعة",
             options=list(models),
@@ -33,6 +71,7 @@ def render_inputs():
             key="vehicle_make",
             persist_state="session",
         )
+
         model_options = models.get(make, ())
         # Reset before rendering the model widget, using the new manufacturer's options.
         if (
@@ -40,6 +79,7 @@ def render_inputs():
             and st.session_state.vehicle_model not in model_options
         ):
             st.session_state.vehicle_model = None
+
         model = left.selectbox(
             "موديل السيارة",
             options=model_options,
@@ -49,10 +89,12 @@ def render_inputs():
             key="vehicle_model",
             persist_state="session",
         )
+
         pair = make, model
         fuels = catalog.fuels.get(pair, ())
         if st.session_state.get("vehicle_fuel") not in fuels:
             st.session_state.vehicle_fuel = None
+
         model_year = right.number_input(
             "سنة الصنع",
             min_value=MIN_MODEL_YEAR,
@@ -63,6 +105,7 @@ def render_inputs():
             key="vehicle_year",
             persist_state="session",
         )
+
         fuel_type = left.selectbox(
             "نوع الوقود",
             options=fuels,
@@ -83,40 +126,31 @@ def render_inputs():
 
         with st.container(horizontal_alignment="right"):
             submit_clicked = st.button(
-                "توقّع السعر", type="primary", key="submit_specs",
-                width="stretch", icon=":material/directions_car:",
+                "توقّع السعر",
+                type="primary",
+                key="submit_specs",
+                width="stretch",
+                icon=":material/directions_car:",
             )
-        if submit_clicked:
-            errors = []
-            if make not in models:
-                errors.append("يرجى اختيار الشركة المصنّعة.")
-            if model not in models.get(make, ()):
-                errors.append("يرجى اختيار موديل متوافق مع الشركة المصنّعة.")
-            if (
-                type(model_year) is not int
-                or not MIN_MODEL_YEAR <= model_year <= MAX_MODEL_YEAR
-            ):
-                errors.append(
-                    f"يرجى إدخال سنة صنع صحيحة بين {MIN_MODEL_YEAR} و{MAX_MODEL_YEAR}."
-                )
-            if fuel_type not in fuels:
-                errors.append("يرجى اختيار نوع الوقود.")
-            if not errors:
-                try:
-                    catalog.validate(make, model, model_year, fuel_type)
-                except ValueError as exc:
-                    errors.append(str(exc))
-            for message in errors:
-                st.error(message)
-            if not errors:
-                # Independent snapshot: editing widgets never changes the last submission.
-                st.session_state.submitted_estimator = estimator
-                st.session_state.submitted_specs = {
-                    "make": make,
-                    "model": model,
-                    "model_year": model_year,
-                    "fuel_type": fuel_type,
-                }
+
+        if not submit_clicked:
+            return
+
+        errors = validate_specifications(catalog, make, model, model_year, fuel_type)
+        for message in errors:
+            st.error(message)
+
+        if errors:
+            return
+
+        # Editing widgets later must not change this submitted snapshot.
+        st.session_state.submitted_estimator = estimator
+        st.session_state.submitted_specs = {
+            "make": make,
+            "model": model,
+            "model_year": model_year,
+            "fuel_type": fuel_type,
+        }
 
 
 def display_price(price):
@@ -182,23 +216,32 @@ def render_summary():
     with st.container(border=True, key="summary_card"):
         st.subheader("ملخص المواصفات", icon=":material/format_list_bulleted:")
         submitted = st.session_state.submitted_specs
+
         if submitted is None:
             st.caption("ستظهر هنا مواصفات آخر إرسال صالح.")
         else:
             st.caption("آخر مواصفات أرسلتها بنجاح")
-            st.markdown(f"**الشركة المصنّعة:** {MAKE_LABELS.get(submitted['make'], submitted['make'])}")
+            st.markdown(
+                f"**الشركة المصنّعة:** {MAKE_LABELS.get(submitted['make'], submitted['make'])}"
+            )
             st.markdown(f"**موديل السيارة:** {submitted['model']}")
             st.markdown(f"**سنة الصنع:** {submitted['model_year']}")
             st.markdown(f"**نوع الوقود:** {FUEL_LABELS[submitted['fuel_type']]}")
 
 
 def render():
-    page_header("🚗 قدّر سعر سيارتك", "أدخل مواصفات السيارة لمعرفة سعرها التقديري.")
+    page_header(
+        "🚗 قدّر سعر سيارتك",
+        "أدخل مواصفات السيارة لمعرفة سعرها التقديري.",
+    )
+
     # First in the DOM is the right-hand input card; it stacks first on mobile.
     with st.container(key="prediction_layout"):
         input_column, result_column = st.columns([1.05, 1], gap="medium")
+
         with input_column:
             render_inputs()
+
         with result_column:
             render_result()
             render_summary()

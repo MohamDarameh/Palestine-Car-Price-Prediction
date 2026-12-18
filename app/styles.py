@@ -4,7 +4,8 @@ import streamlit as st
 
 
 def apply_styles():
-    st.html("""
+    st.html(
+        """
 <style>
     main, [data-testid="stSidebar"] {
         font-family: 'Tajawal', 'Cairo', 'Segoe UI', sans-serif;
@@ -106,7 +107,8 @@ def apply_styles():
         }
     }
 </style>
-""")
+"""
+    )
 
 
 def page_header(title: str, description: str):

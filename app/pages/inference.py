@@ -68,14 +68,21 @@ def _checked_price(pipeline, make, model, model_year, fuel_type, on_warning):
             warnings.warn(message, CoverageWarning, stacklevel=2)
         else:
             on_warning(message)
+
+    # The saved pipeline owns preprocessing; do not encode inputs separately.
     normalized = pipeline.named_steps["normalize_names"].transform(frame)
-    encoder = pipeline.named_steps["preprocess"].named_transformers_["categories"].named_steps["encode"]
+    preprocessing = pipeline.named_steps["preprocess"]
+    category_pipeline = preprocessing.named_transformers_["categories"]
+    encoder = category_pipeline.named_steps["encode"]
+
     for field, values in zip(["make", "model", "fuel_type"], encoder.categories_):
         if normalized.at[0, field] not in values:
             raise ValueError(f"Unsupported {field}.")
+
     price = float(pipeline.predict(frame)[0])
     if not math.isfinite(price) or price <= 0:
         raise ValueError("Invalid asking price.")
+
     return price
 
 
@@ -87,6 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("fuel_type")
     parser.add_argument("--estimator", choices=list(ESTIMATORS), default=DEFAULT_ESTIMATOR)
     args = parser.parse_args()
+
     try:
         print(predict_price(**vars(args)))
     except (OSError, ValueError) as exc:

@@ -11,7 +11,7 @@ from paths import APP_DIR, REPO_ROOT
 
 
 def app():
-    return AppTest.from_file(str(APP_DIR / "app.py")).run()
+    return AppTest.from_file(str(APP_DIR / "app.py"), default_timeout=10).run()
 
 
 def navigate(at, page):

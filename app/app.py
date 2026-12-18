@@ -10,13 +10,19 @@ st.set_page_config(
 
 apply_styles()
 
+# This snapshot survives page changes independently of the editable widgets.
 st.session_state.setdefault("submitted_specs", None)
 
 with st.sidebar:
     st.header("🚗 توقّع أسعار السيارات")
     selected_page = st.radio(
         "التنقّل بين الصفحات",
-        ["الرئيسية", "استكشاف البيانات", "الموديلات والنتائج", "توقّع السعر"],
+        [
+            "الرئيسية",
+            "استكشاف البيانات",
+            "الموديلات والنتائج",
+            "توقّع السعر",
+        ],
         key="page_navigation",
         label_visibility="collapsed",
         width="stretch",
@@ -28,4 +34,5 @@ pages = {
     "الموديلات والنتائج": results.render,
     "توقّع السعر": prediction.render,
 }
+
 pages[selected_page]()

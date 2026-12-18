@@ -11,7 +11,7 @@ pytestmark = pytest.mark.usefixtures("offline_catalog")
 
 
 def prediction_page():
-    at = AppTest.from_file(str(APP_DIR / "app.py")).run()
+    at = AppTest.from_file(str(APP_DIR / "app.py"), default_timeout=10).run()
     at.radio(key="page_navigation").set_value("توقّع السعر").run()
     assert not at.exception
     return at
@@ -26,7 +26,8 @@ def fill_valid_inputs(at):
 
 
 def test_navigation_shows_only_selected_page():
-    at = AppTest.from_file(str(APP_DIR / "app.py")).run()
+    # Cold imports can exceed AppTest's three-second default on this machine.
+    at = AppTest.from_file(str(APP_DIR / "app.py"), default_timeout=10).run()
     pages = {
         "الرئيسية": "🚗 توقّع أسعار السيارات في فلسطين",
         "استكشاف البيانات": "استكشاف البيانات",
