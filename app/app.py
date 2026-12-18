@@ -2,6 +2,7 @@ import streamlit as st
 
 from pages import data_exploration, home, prediction, results
 from styles import apply_styles
+from deployment import prepare_assets
 
 st.set_page_config(
     page_title="توقّع أسعار السيارات في فلسطين",
@@ -9,6 +10,7 @@ st.set_page_config(
 )
 
 apply_styles()
+prepare_assets()
 
 st.session_state.setdefault("submitted_specs", None)
 

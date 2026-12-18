@@ -10,6 +10,7 @@ import pandas as pd
 
 from src.data.data_loader import DATA_PATH, SPLIT_PATH, EXCLUSIONS_PATH, load_manifest_training
 from src.data.preprocessing import normalize_model_names
+from src.deployment_assets import BUNDLE, CATALOG, bundle_path, catalog_counts, load_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = ["make", "model", "model_year", "fuel_type"]
@@ -60,6 +61,18 @@ class VehicleCatalog:
         if rows.empty or rows.isna().any().any():
             raise ValueError("Incomplete training catalog")
         self.counts = Counter(rows.itertuples(index=False, name=None))
+        self._index_counts()
+
+    @classmethod
+    def from_reference(cls, payload):
+        catalog = cls.__new__(cls)
+        catalog.counts = Counter(catalog_counts(payload))
+        catalog._index_counts()
+        return catalog
+
+    def _index_counts(self):
+        # One row per distinct configuration; never expand back into listings.
+        rows = pd.DataFrame(list(self.counts), columns=FEATURES)
         self.models = {
             make: tuple(sorted(group.model.unique()))
             for make, group in rows.groupby("make")
@@ -122,6 +135,11 @@ def _training_catalog(root, revisions):
 
 def vehicle_catalog():
     try:
+        reference = bundle_path(ROOT, CATALOG)
+        if reference.is_file():
+            return VehicleCatalog.from_reference(load_reference(reference, "vehicle_catalog"))
+        if (ROOT / BUNDLE).exists():
+            raise ValueError("Incomplete deployment reference bundle")
         revisions = tuple((ROOT / path).stat().st_mtime_ns
                           for path in (DATA_PATH, SPLIT_PATH, EXCLUSIONS_PATH))
         return _training_catalog(ROOT, revisions)

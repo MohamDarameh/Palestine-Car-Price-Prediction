@@ -41,7 +41,7 @@ def test_shared_paths_work_from_another_working_directory(tmp_path, monkeypatch)
     assert paths.project_path("models") == REPO_ROOT / "models"
     at = app()
     navigate(at, "استكشاف البيانات")
-    assert any("ملف التقسيم المحلي المعتمد" in item.value for item in at.info)
+    assert any("الإحصاءات غير متاحة" in item.value for item in at.info)
     navigate(at, "الموديلات والنتائج")
     assert len(at.table) == 1
     assert not at.info
@@ -96,7 +96,7 @@ def test_home_button_updates_navigation_and_preserves_prediction_draft(offline_c
 def test_exploration_guides_setup_without_private_files(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
     at = navigate(app(), "استكشاف البيانات")
-    assert any("ملف التقسيم المحلي المعتمد" in item.value for item in at.info)
+    assert any("الإحصاءات غير متاحة" in item.value for item in at.info)
     assert not at.metric and not at.dataframe and not at.table
     assert not at.get("echarts_chart") and not at.get("tab_container")
 

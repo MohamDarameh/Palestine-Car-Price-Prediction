@@ -176,9 +176,13 @@ test and page modules do not modify `sys.path`.
 The UI uses a light green-and-white theme, Tajawal with Arabic-compatible
 fallbacks, rounded cards and shared text banners. Prediction inputs sit on the
 right on desktop and stack ahead of the price/summary cards on mobile. Home has
-working links to all navigation targets. Place the five approved private artifacts in `models/`: `tuned_svr.joblib`, `real_training_only_linear_regression.joblib`, `tuned_decision_tree.joblib`, `tuned_random_forest.joblib`, and `tuned_xgboost.joblib`. Each prediction uses the submitted model. The experimental interval option is available only with the SVR selection. Without the split CSV the vehicle menu is limited to six examples.
+working links to all navigation targets. Place the five approved private artifacts in `models/`: `tuned_svr.joblib`, `real_training_only_linear_regression.joblib`, `tuned_decision_tree.joblib`, `tuned_random_forest.joblib`, and `tuned_xgboost.joblib`. Each prediction uses the submitted model. The experimental interval option is available only with the SVR selection. For deployment without original listings, use the aggregate-only bundle described below. Without either the bundle or the private training handoff, prediction inputs are unavailable.
 
 ## Team and access
+
+For deployment without original listings, see the [aggregate-only deployment guide](docs/deployment.md).
+The app supports an ignored `deployment_bundle/` containing verified models and
+training reference/summary JSON, provisioned locally or downloaded from private storage.
 
 Student 1 leads data engineering, Linear Regression and Decision Tree. Student 2 leads the shared ML pipeline, Random Forest, SVR and model comparison. Student 3 leads XGBoost and the main Streamlit interface and results views. Each student evaluates and saves their own models using the shared methodology.
 

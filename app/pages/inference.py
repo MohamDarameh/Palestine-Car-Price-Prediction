@@ -11,11 +11,13 @@ import warnings
 import joblib
 
 ROOT = Path(__file__).resolve().parents[2]
-MODEL = ROOT / "models" / "tuned_svr.joblib"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.model_artifacts import PINS
+from src.deployment_assets import model_path
+
+MODEL = model_path(ROOT, "tuned_svr.joblib")
 
 DEFAULT_ESTIMATOR = "SVR"
 ESTIMATORS = {
@@ -48,7 +50,7 @@ def predict_price(make, model, model_year, fuel_type, *, estimator=DEFAULT_ESTIM
     if estimator not in ESTIMATORS:
         raise ValueError("Unknown prediction model.")
     stem = ESTIMATORS[estimator]
-    path = MODEL if estimator == DEFAULT_ESTIMATOR else ROOT / "models" / f"{stem}.joblib"
+    path = MODEL if estimator == DEFAULT_ESTIMATOR else model_path(ROOT, f"{stem}.joblib")
     pipeline = _verified_pipeline(path.read_bytes(), PINS[stem])
     return _checked_price(pipeline, make, model, model_year, fuel_type, on_warning)
 

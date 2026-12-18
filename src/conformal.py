@@ -14,6 +14,7 @@ from sklearn.model_selection import GroupKFold, GroupShuffleSplit
 from src.data.data_loader import GROUP, load_manifest_holdout, load_manifest_training
 from src.data.preprocessing import normalize_model_names
 from src.training.model_factory import build_svr_pipeline
+from src.deployment_assets import model_path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = ROOT / "models/conformal_v1.joblib"
@@ -88,11 +89,13 @@ def train_model(root, diagnostic):
 
 
 def verified():
-    raw = META.read_bytes()
+    meta_path = model_path(ROOT, "conformal_v1.json") if META == ROOT / "models/conformal_v1.json" else META
+    pipeline_path = model_path(ROOT, "conformal_v1.joblib") if MODEL == ROOT / "models/conformal_v1.joblib" else MODEL
+    raw = meta_path.read_bytes()
     if sha256(raw).hexdigest() != PIN:
         raise ValueError("Unapproved calibration")
     info = json.loads(raw)
-    blob = MODEL.read_bytes()
+    blob = pipeline_path.read_bytes()
     if info["sklearn"] != sklearn.__version__ or sha256(blob).hexdigest() != info["model_hash"]:
         raise ValueError("Incompatible SVR")
     return joblib.load(BytesIO(blob)), info

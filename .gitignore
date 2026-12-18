@@ -28,6 +28,7 @@ models/**
 !models/**/.gitkeep
 *.joblib
 *.pkl
+deployment_bundle/
 
 # Local settings and secrets
 .env
