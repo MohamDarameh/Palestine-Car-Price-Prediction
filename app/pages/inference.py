@@ -5,14 +5,11 @@ from hashlib import sha256
 from io import BytesIO
 import math
 from pathlib import Path
-import sys
 import warnings
 
 import joblib
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 
 from src.model_artifacts import PINS
 from src.deployment_assets import model_path

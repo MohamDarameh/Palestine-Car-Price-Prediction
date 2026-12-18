@@ -1,3 +1,12 @@
+import sys
+
+from paths import REPO_ROOT
+
+# Streamlit Cloud may put only app/ on the import path. Bootstrap once, before
+# importing pages; shared modules and saved pipelines also need the src package.
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
 import streamlit as st
 
 from pages import data_exploration, home, prediction, results

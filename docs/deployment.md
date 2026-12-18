@@ -52,6 +52,11 @@ instead of the older CSV's embedded split labels. Source hashes record provenanc
 without listing keys. JSON parsing is cached by content; replacing a file is visible
 without a cache reset. An incomplete bundle does not fall back to original data.
 
+The entrypoint resolves the repository root via `app/paths.py` and adds it once
+to the Python import path before loading pages. This also supports cloud workers
+whose working directory is outside the repository. Page modules do not patch
+the import path or reload modules.
+
 ## Private storage and cloud settings
 
 1. Create a **private Dataset repository** on Hugging Face.

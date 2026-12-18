@@ -3,6 +3,7 @@
 import subprocess
 import sys
 import tomllib
+import os
 
 from streamlit.testing.v1 import AppTest
 
@@ -63,6 +64,30 @@ print('Fresh-process startup and all four navigation targets OK')
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
     assert "all four navigation targets OK" in completed.stdout
+
+
+def test_startup_without_repository_on_python_path(tmp_path):
+    # Cloud runs the script with app/ on sys.path, not necessarily its parent.
+    script = """
+import sys
+from streamlit.testing.v1 import AppTest
+assert sys.argv[2] not in sys.path
+at = AppTest.from_file(sys.argv[1], default_timeout=15).run()
+assert not at.exception, str(at.exception)
+for page in at.radio(key='page_navigation').options:
+    at.radio(key='page_navigation').set_value(page).run()
+    assert not at.exception, str(at.exception)
+print('Cloud-style imports and four pages OK')
+"""
+    environment = os.environ.copy()
+    environment.pop("PYTHONPATH", None)
+    completed = subprocess.run(
+        [sys.executable, "-X", "utf8", "-c", script, str(APP_DIR / "app.py"), str(REPO_ROOT)],
+        cwd=tmp_path, env=environment, capture_output=True, text=True,
+        encoding="utf-8", timeout=60,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    assert "Cloud-style imports and four pages OK" in completed.stdout
 
 
 def test_custom_navigation_is_the_only_configured_sidebar_navigation():
