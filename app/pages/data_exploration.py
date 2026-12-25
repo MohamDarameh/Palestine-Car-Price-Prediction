@@ -23,6 +23,17 @@ IMPORTANCE = {
 }
 
 
+def clean_fields(train):
+    train = train.copy()
+    for field in ("make", "model", "fuel_type"):
+        train[field] = train[field].astype("string").str.strip().replace("", pd.NA)
+    years = pd.to_numeric(train["model_year"], errors="coerce")
+    train["model_year"] = years.where(years.between(1886, 2027) & years.mod(1).eq(0))
+    prices = pd.to_numeric(train[PRICE], errors="coerce")
+    train[PRICE] = prices.where(np.isfinite(prices) & prices.gt(0))
+    return train
+
+
 def render():
     page_header("استكشاف البيانات", "إحصاءات أسعار العرض ومواصفات السيارات في مجموعة التدريب.")
     source = st.selectbox("مجموعة البيانات", (TEAM, DEMO), key="eda_dataset")
@@ -48,8 +59,7 @@ def render():
         st.warning("مجموعة البيانات لا تحتوي على سجلات للعرض.")
         show_importance()
         return
-    parsed = pd.to_numeric(train[PRICE], errors="coerce")
-    train[PRICE] = parsed.where(np.isfinite(parsed) & parsed.gt(0))
+    train = clean_fields(train)
     prices = train[PRICE].dropna()
 
     listings, average, median = st.columns(3)
@@ -63,6 +73,7 @@ def render():
     summary = train[[*FEATURES, PRICE]].isna().sum().rename(index={**FEATURES, PRICE: "سعر العرض"})
     with st.expander("المدخلات والقيم المفقودة"):
         st.table(summary.rename("القيم المفقودة أو غير الصالحة").to_frame(), alt="عدد القيم المفقودة أو غير الصالحة لكل حقل.")
+        st.caption("يحسب متوسط السعر والوسيط من الأسعار الصالحة فقط. سنة الصنع لازم تكون سنة كاملة من 1886 إلى 2027.")
 
     if prices.empty:
         st.warning("ما في أسعار صالحة لعرض توزيع الأسعار.")
@@ -81,7 +92,6 @@ def render():
         st.bar_chart(fuels.rename("عدد الإعلانات"), sort=False, alt="عدد الإعلانات لكل نوع من الوقود.")
 
     st.subheader("وسيط السعر حسب سنة الصنع")
-    train["model_year"] = pd.to_numeric(train["model_year"], errors="coerce")
     by_year = train.groupby("model_year")[PRICE].agg(["count", "median"])
     if not demo:
         by_year = by_year.loc[by_year["count"].ge(20)]
@@ -102,4 +112,4 @@ def show_importance():
         "زيادة متوسط الخطأ (شيكل)": list(IMPORTANCE.values()),
     })
     st.bar_chart(data, x="زيادة متوسط الخطأ (شيكل)", y="الخاصية", horizontal=True, sort=False)
-    st.caption("نتائج PAL-21 من بيانات تدريب الفريق. خلط سنة الصنع رفع الخطأ أكثر من أي خاصية ثانية.")
+    st.caption("قِسنا زيادة متوسط الخطأ بعد خلط كل خاصية لوحدها في طيّات التحقق على بيانات الفريق. سنة الصنع كان إلها أكبر أثر.")
