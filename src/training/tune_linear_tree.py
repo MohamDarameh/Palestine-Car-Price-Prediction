@@ -8,10 +8,9 @@ from tempfile import TemporaryDirectory
 
 import joblib
 import yaml
-from sklearn.model_selection import ParameterGrid
+from sklearn.model_selection import GridSearchCV
 
 from src.data.data_loader import GROUP, load_manifest_training
-from src.evaluation.evaluate import evaluate
 from src.training.train import grouped_splitter, model_specs
 
 
@@ -32,11 +31,16 @@ def search(root):
         raise ValueError("Vehicle group crossed a validation boundary.")
     print("Validation sizes:", [len(b) for _, b in folds])
     for name, grid in GRIDS.items():
+        [(_, model, _)] = model_specs(config["training"]["random_state"], name)
+        search = GridSearchCV(
+            model, {"regressor__" + key: values for key, values in grid.items()},
+            cv=folds, scoring="neg_mean_absolute_error", refit=False, error_score="raise",
+        )
+        search.fit(X, y)
         candidates = []
-        for options in ParameterGrid(grid):
-            [(_, model, _)] = model_specs(config["training"]["random_state"], name)
-            model.set_params(**{"regressor__" + k: v for k, v in options.items()})
-            scores = evaluate(model, X, y, folds)
+        for index, params in enumerate(search.cv_results_["params"]):
+            options = {key: params["regressor__" + key] for key in grid}
+            scores = [-float(search.cv_results_[f"split{i}_test_score"][index]) for i in range(len(folds))]
             candidates.append((mean(scores), options, scores))
         yield name, sorted(candidates, key=lambda row: row[0])
 
