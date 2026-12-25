@@ -1,6 +1,8 @@
 # PAL-13 Linear Regression and Decision Tree
 
-Both models use the shared preprocessing pipeline and frozen PAL-9 split. Five grouped validation folds keep listings from the same vehicle together. Mean absolute error is reported in ILS. Linear Regression uses ordinary least squares. The Decision Tree uses absolute error, a maximum depth of 12, at least five samples per leaf, and the project seed. These settings were chosen before scoring the holdout.
+Both models use the shared preprocessing pipeline and frozen PAL-9 split. Five grouped validation folds keep listings from the same vehicle together. Mean absolute error is reported in ILS. Linear Regression uses ordinary least squares. The original Decision Tree uses absolute error, a maximum depth of 12, at least five samples per leaf, and the project seed.
+
+The app uses the selected tree with unrestricted depth and two samples per leaf. Its original test MAE is 14,769.69 ILS. The earlier [PAL-20 comparison](../reports/final-model-evaluation.md) reports the depth-12 tree at 15,807.02 ILS. The [extended evaluation](../reports/extended-evaluation.md) shows the selected tree alongside the other models.
 
 From the repository root with the three private PAL-9 input files in their usual locations:
 
@@ -21,7 +23,7 @@ python -m src.evaluation.score_holdout --model real_training_only_decision_tree.
 | Model | Five grouped validation folds, mean | Original holdout (1,748 listings) |
 | --- | ---: | ---: |
 | Linear Regression | 13,557.13 | 16,738.01 |
-| Decision Tree | 14,260.36 | 15,807.02 |
+| Original depth-12 tree | 14,260.36 | 15,807.02 |
 
 The optional review flags were unavailable for this run, so these holdout scores use all 1,748 listings.
 
@@ -30,13 +32,14 @@ The optional review flags were unavailable for this run, so these holdout scores
 Run `python -m src.training.tune_linear_tree` from the repository root with the same three
 private inputs. This follow-up came after the PAL-13 test results above. We used the 4,080
 training listings, five shuffled vehicle-group folds (seed 42) and mean fold MAE in ILS.
-Each candidate fits a fresh preprocessing pipeline inside each fold. Validation fold sizes
+GridSearchCV compares two intercept settings and twelve tree settings using the same
+five folds. Each candidate fits a fresh preprocessing pipeline inside each fold. Validation fold sizes
 were 808, 816, 831, 810 and 815. SD is the population standard deviation of fold MAE.
 
 Linear Regression retained the intercept. For Decision Tree, the lowest mean MAE came
 from unrestricted depth and two samples per leaf, with absolute error and seed 42 fixed.
 That reduced validation MAE by 981.10 ILS from the original depth-12, five-sample tree.
-SVR still had lower validation MAE (10,286.46 ILS) and remains the application model.
+SVR still had lower validation MAE (10,286.46 ILS) and is the default model in the app.
 
 The follow-up neither scored the holdout nor replaced any saved pipeline. The original
 15,807.02 ILS test MAE belongs to the fixed tree only. The winning validation score
@@ -75,7 +78,7 @@ The search selected an unrestricted depth and a minimum of two samples per leaf 
 | Original depth-12 tree | 14,260.36 | 481.72 | 15,807.02 |
 | Selected tree | 13,279.26 | 439.05 | 14,769.69 |
 
-The selected tree was scored on the same 1,748-listing holdout used in PAL-13. This is a follow-up comparison on that split. The reviewed score was unavailable for the new tree.
+The selected tree was scored on the same 1,748-listing holdout used in PAL-13. The later sensitivity check on 1,747 listings gave 14,696.32 ILS after setting aside the documented installment ad. Both scores use the same fitted tree.
 
 ## Compare the saved models on the original holdout
 
