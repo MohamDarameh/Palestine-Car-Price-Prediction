@@ -116,6 +116,24 @@ def test_exploration_uses_training_only(tmp_path, monkeypatch):
     assert not at.info
 
 
+def test_exploration_counts_invalid_values_before_plotting(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "REPO_ROOT", tmp_path)
+    data = tmp_path / "data" / "processed"
+    data.mkdir(parents=True)
+    rows = [
+        "make,model,model_year,fuel_type,asking_price_ils,split",
+        "Toyota,Corolla,2020,petrol,50000,train",
+        " ,Corolla,2020.5,petrol,0,train",
+        "Toyota, ,unknown, ,inf,train",
+        "Toyota,Corolla,2020,petrol,999999,test",
+    ]
+    (data / "palestine_cars_70_30.csv").write_text("\n".join(rows), encoding="utf-8")
+    at = navigate(app(), "استكشاف البيانات")
+    assert not at.exception
+    assert [metric.value for metric in at.metric] == ["3", "50,000", "50,000"]
+    assert at.table[0].value.iloc[:, 0].tolist() == [1, 1, 2, 1, 2]
+
+
 def test_exploration_demo_uses_only_fictional_examples(tmp_path, monkeypatch):
     from shutil import copyfile
 
